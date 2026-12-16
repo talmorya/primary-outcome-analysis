@@ -1,8 +1,8 @@
 subtype,trials,n,pain_interference,pain_recovery,pain_interference_pct,pain_recovery_pct
-CBT,23,23,7,12,30.0,52.0
-ACT,2,2,2,0,100.0,0.0
-MBSR,0,0,0,0,,
-Psychotherapy,13,13,2,6,15.0,46.0
+CBT,26,26,9,12,35.0,46.0
+ACT,4,4,2,0,50.0,0.0
+"Mindfulness-based (MBSR, MBCT)",25,24,7,6,29.0,25.0
+Psychotherapy,14,14,2,7,14.0,50.0
 Cognitive functional therapy,0,0,0,0,,
 Motivational interviewing,4,4,1,1,25.0,25.0
 Behavioral activation / therapy,4,4,1,1,25.0,25.0

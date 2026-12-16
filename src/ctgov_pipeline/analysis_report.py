@@ -211,7 +211,7 @@ def _subtype_part(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[st
     out = [
         f"### Therapy subtypes within {name}",
         "",
-        f"Of {n} trials (active-arm text; a trial can name several, {n_multi} do; MBSR is filed under mind-body, so few appear here): "
+        f"Of {n} trials (active-arm text; a trial can name several, {n_multi} do): "
         + ", ".join(f"{int(sub[k].sum())} {k}" for k in [*ad.PSYCH_SUBTYPES, ad.NO_SUBTYPE])
         + f". {n_pure} trials are pure (no other category).",
         "",

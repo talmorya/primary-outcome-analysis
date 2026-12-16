@@ -333,7 +333,7 @@ def condition_outcome_table(
 PSYCH_SUBTYPES = {
     "CBT": r"(?i:cognitive[- ]+behavio|\bcbt\b|\bcbgt\b)",
     "ACT": r"(?i:acceptance\s*(?:and|&)\s*commitment)|\bACT\b",  # the abbreviation is case-sensitive: not the word "act"
-    "MBSR": r"(?i:\bmbsr\b|mindfulness[- ]based\s+stress\s+reduction)",
+    "Mindfulness-based (MBSR, MBCT)": r"(?i:mindful|\bmbsr\b|\bmbct\b)",
     "Psychotherapy": r"(?i:psychotherap|psychodynamic|interpersonal\s+therapy|emdr|eye[- ]movement|problem[- ]solving\s+therapy|\bpst\b|dialectical|\bdbt\b)",
     "Cognitive functional therapy": r"(?i:cognitive\s+functional|\bcft\b)",
     "Motivational interviewing": r"(?i:motivational\s+interview)",

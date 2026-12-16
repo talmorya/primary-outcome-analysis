@@ -1,4 +1,4 @@
-version: "2.2.1"
+version: "2.3.0"
 
 # Treatment-oriented intervention categories (active arms only; comparators excluded).
 # Comparator arms: matched against intervention arm NAME only (not description).
@@ -60,7 +60,8 @@ categories:
     label: "Psychological & cognitive therapy"
     description: >
       Changing thoughts, cognitive distortions, and behavioral coping (not brain-retraining
-      or exposure-based unlearning of pain loops). Behavioral activation stays here;
+      or exposure-based unlearning of pain loops). Mindfulness-based methods (MBSR, MBCT)
+      sit here, not under mind_body_integrative. Behavioral activation stays here;
       graded activity/exposure belong under neuroplastic_recovery_therapy.
     patterns:
       - "cognitive\\s+behav"
@@ -90,6 +91,10 @@ categories:
       - "\\bpst\\b"
       - "behavioral\\s+activation"
       - "behavioural\\s+activation"
+      - "mindful"
+      - "\\bmbsr\\b"
+      - "\\bmbct\\b"
+      - "mindfulness"
 
   neuroplastic_recovery_therapy:
     label: "Neuroplastic recovery therapy"
@@ -119,10 +124,6 @@ categories:
       Movement, touch, or body-based practice integrated with mental focus to calm
       the nervous system (includes former mind-body and complementary categories).
     patterns:
-      - "mindful"
-      - "\\bmbsr\\b"
-      - "\\bmbct\\b"
-      - "mindfulness"
       - "meditation"
       - "hypnosis"
       - "hypnotherapy"

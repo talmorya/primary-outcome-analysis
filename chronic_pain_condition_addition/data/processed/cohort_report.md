@@ -1,7 +1,7 @@
 # Analytic cohort statistics
 
 **Run ID:** `cohort_conditions_field_v3`
-**Generated:** 2026-12-16 13:06 UTC
+**Generated:** 2026-12-16 17:26 UTC
 
 Auto-generated from `data/processed/studies.csv` on each `finalize_cohort` run.
 Inclusion rules: `docs/COHORT_FILTERING_RULES.md`. Column definitions: `docs/DATA_COLUMNS.md`.
@@ -58,9 +58,9 @@ Pipe-joined; study counts may sum to > cohort size.
 | Category | Studies |
 |---|---:|
 | `physical_rehabilitation` | 535 |
-| `mind_body_integrative` | 513 |
+| `psychological_cognitive` | 483 |
 | `education_self_management` | 447 |
-| `psychological_cognitive` | 328 |
+| `mind_body_integrative` | 376 |
 | `other_behavioral_treatment` | 310 |
 | `digital_health_delivery` | 139 |
 | `neuroplastic_recovery_therapy` | 49 |

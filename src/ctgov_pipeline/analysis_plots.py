@@ -518,7 +518,7 @@ def plot_psych_subtypes(
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 0.62 * len(table) + 2.4), gridspec_kw={"width_ratios": [1, 1.2]})
     ax1.barh(table["subtype"], table["trials"], color=[INCLUDED_COLOR if t != NO_SUBTYPE else "#9aa5b1" for t in table["subtype"]])
     _bar_labels(ax1, table["trials"].values, len(sub))
-    ax1.set_title(f"Therapy named in the active arms ({len(sub)} Psychological & cognitive trials, {scope})\n(a trial can name several; MBSR is mostly filed under mind-body)", fontsize=10)
+    ax1.set_title(f"Therapy named in the active arms ({len(sub)} Psychological & cognitive trials, {scope})\n(a trial can name several)", fontsize=10)
     ax1.set_xlabel("Trials")
     y = np.arange(len(table))
     height = 0.8 / len(outcome_categories)

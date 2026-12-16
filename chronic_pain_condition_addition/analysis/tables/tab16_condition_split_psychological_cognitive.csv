@@ -1,21 +1,21 @@
 condition,group,n,pain_interference,pain_recovery,mood,pain_interference_pct,pain_recovery_pct,mood_pct
-Back pain,all,80,36,25,7,45.0,31.0,9.0
-Back pain,only_this_category,16,4,8,2,25.0,50.0,12.0
-Back pain,with_any_other_category,64,32,17,5,50.0,27.0,8.0
-Back pain,other_trials,340,107,139,9,31.0,41.0,3.0
-Fibromyalgia,all,52,20,12,7,38.0,23.0,13.0
-Fibromyalgia,only_this_category,16,4,8,1,25.0,50.0,6.0
-Fibromyalgia,with_any_other_category,36,16,4,6,44.0,11.0,17.0
-Fibromyalgia,other_trials,154,50,46,15,32.0,30.0,10.0
-Migraine,all,27,5,11,3,19.0,41.0,11.0
-Migraine,only_this_category,5,1,2,1,20.0,40.0,20.0
-Migraine,with_any_other_category,22,4,9,2,18.0,41.0,9.0
-Migraine,other_trials,110,24,50,2,22.0,45.0,2.0
-Headache (other types),all,28,7,12,3,25.0,43.0,11.0
-Headache (other types),only_this_category,5,2,2,1,40.0,40.0,20.0
-Headache (other types),with_any_other_category,23,5,10,2,22.0,43.0,9.0
-Headache (other types),other_trials,72,10,43,2,14.0,60.0,3.0
-Chronic pain,all,170,58,42,26,34.0,25.0,15.0
-Chronic pain,only_this_category,28,13,6,2,46.0,21.0,7.0
-Chronic pain,with_any_other_category,142,45,36,24,32.0,25.0,17.0
-Chronic pain,other_trials,376,88,105,29,23.0,28.0,8.0
+Back pain,all,111,47,36,9,42.0,32.0,8.0
+Back pain,only_this_category,23,6,11,4,26.0,48.0,17.0
+Back pain,with_any_other_category,88,41,25,5,47.0,28.0,6.0
+Back pain,other_trials,309,96,128,7,31.0,41.0,2.0
+Fibromyalgia,all,78,35,16,10,45.0,21.0,13.0
+Fibromyalgia,only_this_category,21,7,8,1,33.0,38.0,5.0
+Fibromyalgia,with_any_other_category,57,28,8,9,49.0,14.0,16.0
+Fibromyalgia,other_trials,128,35,42,12,27.0,33.0,9.0
+Migraine,all,44,9,18,3,20.0,41.0,7.0
+Migraine,only_this_category,14,2,4,2,14.0,29.0,14.0
+Migraine,with_any_other_category,30,7,14,1,23.0,47.0,3.0
+Migraine,other_trials,93,20,43,2,22.0,46.0,2.0
+Headache (other types),all,39,10,19,3,26.0,49.0,8.0
+Headache (other types),only_this_category,9,3,4,1,33.0,44.0,11.0
+Headache (other types),with_any_other_category,30,7,15,2,23.0,50.0,7.0
+Headache (other types),other_trials,61,7,36,2,11.0,59.0,3.0
+Chronic pain,all,253,79,57,39,31.0,23.0,15.0
+Chronic pain,only_this_category,56,23,13,8,41.0,23.0,14.0
+Chronic pain,with_any_other_category,197,56,44,31,28.0,22.0,16.0
+Chronic pain,other_trials,293,67,90,16,23.0,31.0,5.0

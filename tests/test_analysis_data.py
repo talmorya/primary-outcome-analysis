@@ -149,12 +149,12 @@ class AnalysisDataTests(unittest.TestCase):
             }
         ).set_index("nct_id", drop=False)
         result = psychological_subtypes(studies).set_index("nct_id")
-        self.assertEqual(result.loc["A", ["CBT", "ACT", "MBSR"]].tolist(), [True, False, False])
+        self.assertEqual(result.loc["A", ["CBT", "ACT", "Mindfulness-based (MBSR, MBCT)"]].tolist(), [True, False, False])
         self.assertTrue(result.loc["D", "Psychotherapy"])  # the word "act" is not ACT, but psychotherapy is named
         self.assertFalse(result.loc["A", "Behavioral activation / therapy"])  # "cognitive-behavioral therapy" is CBT only
-        self.assertEqual(result.loc["B", ["CBT", "ACT", "MBSR"]].tolist(), [False, True, False])
-        self.assertEqual(result.loc["C", ["CBT", "ACT", "MBSR"]].tolist(), [False, False, True])
-        self.assertEqual(result.loc["D", ["CBT", "ACT", "MBSR"]].tolist(), [False, False, False])
+        self.assertEqual(result.loc["B", ["CBT", "ACT", "Mindfulness-based (MBSR, MBCT)"]].tolist(), [False, True, False])
+        self.assertEqual(result.loc["C", ["CBT", "ACT", "Mindfulness-based (MBSR, MBCT)"]].tolist(), [False, False, True])
+        self.assertEqual(result.loc["D", ["CBT", "ACT", "Mindfulness-based (MBSR, MBCT)"]].tolist(), [False, False, False])
         self.assertTrue(result.loc["D", "Psychotherapy"])
         self.assertFalse(result.loc["D", "No named subtype"])
 
