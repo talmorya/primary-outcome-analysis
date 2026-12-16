@@ -8,6 +8,7 @@ import pandas as pd
 
 from ctgov_pipeline.analysis_data import (
     add_derived_columns,
+    first_listed_outcomes,
     cohort_summary_table,
     companion_outcome_table,
     companions,
@@ -57,7 +58,8 @@ class AnalysisDataTests(unittest.TestCase):
         self.assertEqual(summary["Master pool (before filtering)"], "4")
         self.assertEqual(summary["Final analytic cohort"], "3")
         self.assertEqual(summary["Excluded"], "1")
-        self.assertEqual(summary["Primary outcome rows (included trials)"], "4")
+        self.assertEqual(summary["Primary outcomes registered (included trials)"], "4")
+        self.assertEqual(summary["Primary outcomes analysed"], "4")
         self.assertEqual(summary["Studies with more than one primary outcome"], "1")
         self.assertEqual(summary["Mean primary outcomes per study"], "2.00")
         self.assertEqual(summary["Multimodal intervention trials"], "1")
@@ -72,6 +74,18 @@ class AnalysisDataTests(unittest.TestCase):
         self.assertEqual(ct.n_rows_total, 3)
         self.assertNotIn("other", ct.rows.columns)
         self.assertEqual(ct.trial_percent().loc["physical_rehabilitation", "pain_recovery"], 100.0)
+
+    def test_first_listed_outcomes_one_row_per_trial(self) -> None:
+        out = pd.DataFrame(
+            {
+                "nct_id": ["N1", "N1", "N2"],
+                "primary_outcome_index": [2, 1, 1],
+                "outcome_category": ["mood", "pain_recovery", "pain_interference"],
+            }
+        )
+        first = first_listed_outcomes(out)
+        self.assertEqual(sorted(first["nct_id"]), ["N1", "N2"])
+        self.assertEqual(first.set_index("nct_id").loc["N1", "outcome_category"], "pain_recovery")
 
     def test_study_filter(self) -> None:
         studies, outcomes = _tables()

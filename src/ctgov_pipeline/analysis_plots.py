@@ -200,26 +200,21 @@ def plot_interventions(studies: pd.DataFrame, labels: dict[str, str], *, top_com
 
 # 6 -----------------------------------------------------------------------------------------
 def plot_crosstab(ct: CrossTab, *, group_name: str = "Intervention category", title: str = "", min_n_warn: int = 10) -> plt.Figure:
-    """Two heatmaps: where each group's outcome rows go (left) and how many of its trials register each outcome (right)."""
-    row_pct, trial_pct = ct.row_percent(), ct.trial_percent()
+    """Heatmap: share of each group's outcomes (one per trial, the first listed) that fall in each outcome category."""
+    row_pct = ct.row_percent()
     height = max(3.5, 0.62 * len(row_pct) + 2.2)
-    fig, axes = plt.subplots(1, 2, figsize=(17, height), sharey=True)
+    fig, ax = plt.subplots(figsize=(9.5, height))
     y_labels = [
-        f"{name}  (n={ct.n_trials[name]} trials, {ct.n_rows[name]} outcomes)" + ("  *" if ct.n_trials[name] < min_n_warn else "")
+        f"{name}  (n={ct.n_trials[name]} trials)" + ("  *" if ct.n_trials[name] < min_n_warn else "")
         for name in row_pct.index
     ]
-    panels = [
-        (axes[0], row_pct, "Share of the group's primary outcomes (%)\nrows sum to 100%", "Blues"),
-        (axes[1], trial_pct, "Share of the group's trials with at least one\noutcome of that category (%); columns do not sum to 100%", "Oranges"),
-    ]
-    for ax, data, subtitle, cmap in panels:
-        sns.heatmap(data, annot=True, fmt=".0f", cmap=cmap, vmin=0, vmax=max(float(data.max().max()), 1), cbar=False,
-                    linewidths=0.5, linecolor="white", ax=ax, annot_kws={"fontsize": 9})
-        ax.set_title(subtitle, fontsize=10)
-        ax.set_xlabel("")
-        ax.set_ylabel("")
-        ax.set_xticklabels([c.replace("_", " ") for c in data.columns], rotation=35, ha="right")
-    axes[0].set_yticklabels(y_labels, rotation=0)
+    sns.heatmap(row_pct, annot=True, fmt=".0f", cmap="Blues", vmin=0, vmax=max(float(row_pct.max().max()), 1), cbar=False,
+                linewidths=0.5, linecolor="white", ax=ax, annot_kws={"fontsize": 9})
+    ax.set_title("Share of the group's trials by their first-listed primary outcome (%)\nrows sum to 100%", fontsize=10)
+    ax.set_xlabel("")
+    ax.set_ylabel("")
+    ax.set_xticklabels([c.replace("_", " ") for c in row_pct.columns], rotation=35, ha="right")
+    ax.set_yticklabels(y_labels, rotation=0)
     suptitle = title or f"{group_name} x primary outcome category"
     fig.suptitle(f"{suptitle}\n{ct.n_trials_total} trials, {ct.n_rows_total} primary outcomes", fontsize=12, y=1.02)
     if (ct.n_trials < min_n_warn).any():
@@ -239,7 +234,7 @@ def plot_outcome_overview(outcomes: pd.DataFrame, *, top_sub: int = 18) -> plt.F
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.6), gridspec_kw={"width_ratios": [1, 1.2]})
     ax1.barh([c.replace("_", " ") for c in cat.index], cat.values, color=[OUTCOME_COLORS[c] for c in cat.index])
     _bar_labels(ax1, cat.values, len(inc))
-    ax1.set_title(f"Primary outcomes by category (n={len(inc)} rows)")
+    ax1.set_title(f"First-listed primary outcomes by category (n={len(inc)})")
     ax2.barh(sub["outcome_subcategory"].str.replace("_", " "), sub["n"], color=[OUTCOME_COLORS[c] for c in sub["outcome_category"]])
     _bar_labels(ax2, sub["n"].values)
     ax2.set_title(f"Most frequent subcategories (top {top_sub}; colour = category)")
@@ -265,9 +260,9 @@ def plot_outcomes_over_time(studies: pd.DataFrame, outcomes: pd.DataFrame) -> pl
         bottom += share[cat]
     ax.set_xticks(range(len(share.index)))
     ax.set_xticklabels([f"{p}\n(n={int(counts.loc[p].sum())})" for p in share.index])
-    ax.set_ylabel("% of primary outcomes registered")
+    ax.set_ylabel("% of first-listed primary outcomes")
     ax.set_xlabel("Period the trial was first posted")
-    ax.set_title("Primary outcome categories over time")
+    ax.set_title("First-listed primary outcome categories over time")
     ax.legend(bbox_to_anchor=(1.01, 1), loc="upper left", frameon=False)
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
@@ -305,8 +300,8 @@ def plot_top_instruments(outcomes: pd.DataFrame, *, top: int = 15) -> plt.Figure
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.barh(series.index, series.values, color=INCLUDED_COLOR)
     _bar_labels(ax, series.values)
-    ax.set_title(f"Most frequently detected instruments in primary outcomes (top {top})")
-    ax.set_xlabel("Primary outcome rows mentioning the instrument")
+    ax.set_title(f"Most frequently detected instruments in first-listed primary outcomes (top {top})")
+    ax.set_xlabel("First-listed primary outcomes mentioning the instrument")
     ax.grid(axis="y", visible=False)
     fig.tight_layout()
     return fig
@@ -435,13 +430,13 @@ def plot_companions(
         pct = 100 * rows[oc] / rows["n"]
         ci = np.array([wilson_interval(k, n) for k, n in zip(rows[oc], rows["n"])])
         pos = y + (i - (len(outcome_categories) - 1) / 2) * height
-        ax2.barh(pos, pct, height=height * 0.92, color=OUTCOME_COLORS[oc], label=f"at least one {oc.replace('_', ' ')} outcome")
+        ax2.barh(pos, pct, height=height * 0.92, color=OUTCOME_COLORS[oc], label=f"first-listed outcome: {oc.replace('_', ' ')}")
         ax2.errorbar(pct, pos, xerr=[pct - ci[:, 0], ci[:, 1] - pct], fmt="none", ecolor="#333333", elinewidth=1, capsize=2)
     ax2.set_yticks(y)
     ax2.set_yticklabels([f"{pretty_group(g)}  (n={n})" for g, n in zip(rows["group"], rows["n"])])
     ax2.set_xlim(0, 105)
     ax2.set_xlabel("% of the group's trials (whiskers: 95% confidence interval)")
-    ax2.set_title("Outcomes registered, by what the trial is combined with\n(groups overlap; groups under %d trials not shown)" % min_n)
+    ax2.set_title("First-listed outcome, by what the trial is combined with\n(groups overlap; groups under %d trials not shown)" % min_n)
     ax2.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, fontsize=9)
     ax2.grid(axis="y", visible=False)
     fig.tight_layout()
@@ -496,7 +491,7 @@ def plot_condition_split(
         ax.set_yticklabels(conditions)
         ax.set_xlim(0, 100)
         ax.set_xlabel("% of trials (whiskers: 95% confidence interval)")
-        ax.set_title(f"At least one {oc.replace('_', ' ')} outcome")
+        ax.set_title(f"First-listed outcome: {oc.replace('_', ' ')}")
         ax.grid(axis="y", visible=False)
     np.atleast_1d(axes)[0].invert_yaxis()  # axes share y: once, so the first condition is on top
     handles, names = np.atleast_1d(axes)[0].get_legend_handles_labels()
@@ -534,13 +529,13 @@ def plot_psych_subtypes(
             mask = ((table["n"] > 0) & ((table["n"] < 10) == faded)).values
             if mask.any():
                 _pct_with_ci(ax2, pos[mask], table.loc[mask, oc].values, table.loc[mask, "n"].values, OUTCOME_COLORS[oc], height,
-                             None if labelled else f"at least one {oc.replace('_', ' ')} outcome", faded=faded)
+                             None if labelled else f"first-listed outcome: {oc.replace('_', ' ')}", faded=faded)
                 labelled = True
     ax2.set_yticks(y)
     ax2.set_yticklabels([f"{t}  (n={n}{', unstable' if 0 < n < 10 else ''})" for t, n in zip(table["subtype"], table["n"])])
     ax2.set_xlim(0, 105)
     ax2.set_xlabel("% of the subtype's trials (whiskers: 95% confidence interval)")
-    ax2.set_title(f"Outcomes registered by subtype, {scope}\n(subtypes overlap; faded, hatched: fewer than 10 trials)", fontsize=10)
+    ax2.set_title(f"First-listed outcome by subtype, {scope}\n(subtypes overlap; faded, hatched: fewer than 10 trials)", fontsize=10)
     ax2.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, fontsize=9)
     for ax in (ax1, ax2):
         ax.grid(axis="y", visible=False)

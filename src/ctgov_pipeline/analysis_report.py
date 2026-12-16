@@ -226,7 +226,7 @@ def _subtype_part(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[st
     )
     out += [
         "",
-        "Net by subtype among pure trials (trials with a recovery outcome minus trials with an interference outcome; subtypes overlap, so these do not add up): " + net + ".",
+        "Net by subtype among pure trials (trials whose first-listed outcome is recovery minus those whose first outcome is interference; subtypes overlap, so these do not add up): " + net + ".",
     ]
     return "\n".join(out)
 
@@ -297,8 +297,8 @@ def _overview(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[str, s
     out += [
         "### Primary outcomes",
         "",
-        f"{len(kept)} outcomes in {n_trials_out} trials ({n_per_trial.mean():.2f} per trial; {_pct((n_per_trial > 1).sum(), len(n_per_trial))} of trials register more than one). "
-        "Share of trials registering each type: "
+        f"First-listed outcome of {n_trials_out} trials (trials register {n_per_trial.mean():.2f} outcomes on average; {_pct((n_per_trial > 1).sum(), len(n_per_trial))} register more than one). "
+        "Share of trials whose first outcome is of each type: "
         + ", ".join(f"{_pretty(c)} {_pct(r.trials, n_trials_out)}" for c, r in per_cat.iterrows() if c != "other")
         + ". Top instruments: " + ", ".join(f"{k} ({v})" for k, v in instruments.most_common(5)) + ".",
         "",
@@ -355,9 +355,9 @@ def build_results_summary() -> str:
         "workings in `analysis/outcome_analysis.ipynb`.",
         "",
         f"Run `{manifest.get('source_extraction_run_id', '?')}`, rules `{manifest.get('cohort_rules_version', '?')}`: "
-        f"{len(included(studies))} included trials, {int((outcomes['cohort_inclusion_status'] == 'included').sum())} primary outcomes. "
-        "Outcome categories are rule-based aids, not manual coding; a trial with several categories counts in each. "
-        "Percentages are shares of trials with at least one outcome of the type.",
+        f"{len(included(studies))} included trials, {int((outcomes['cohort_inclusion_status'] == 'included').sum())} analysed primary outcomes (first listed per trial). "
+        "Each trial is represented by the primary outcome it lists first, so every trial counts once (trials register on average more outcomes, see section 2). "
+        "Outcome categories are rule-based aids, not manual coding. Percentages are shares of trials whose first-listed outcome is of the type.",
         "",
     ]
     return "\n".join(header) + "\n" + _focus_section(studies, outcomes, labels) + "\n\n" + _overview(studies, outcomes, labels) + "\n"

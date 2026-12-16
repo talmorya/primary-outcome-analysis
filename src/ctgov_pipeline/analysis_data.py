@@ -33,6 +33,8 @@ EXCLUSION_STRATUM = {
 }
 PERIOD_BINS = [0, 2009, 2014, 2019, 3000]
 PERIOD_LABELS = ["up to 2009", "2010-2014", "2015-2019", "2020-2026"]
+# Analysis choice: each trial is represented by the primary outcome it lists first (the CT.gov data tables keep all).
+FIRST_LISTED_ONLY = True
 CROSSTAB_DROP_SUBCATEGORIES = ("not_an_outcome_measure",)
 SHORT_LABELS = {
     "psychological_cognitive": "Psychological & cognitive",
@@ -71,11 +73,22 @@ def intervention_labels() -> dict[str, str]:
     return labels
 
 
-def load_tables() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return (studies, outcomes) with derived columns added (see the notebook for the list)."""
+def first_listed_outcomes(outcomes: pd.DataFrame) -> pd.DataFrame:
+    """One row per trial: the primary outcome listed first in the registration (`primary_outcome_index == 1`)."""
+    return outcomes[outcomes["primary_outcome_index"] == 1].reset_index(drop=True)
+
+
+def load_tables(first_listed_only: bool = FIRST_LISTED_ONLY) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return (studies, outcomes) with derived columns added (see the notebook for the list).
+
+    Analysis choice: `outcomes` keeps only the first-listed primary outcome of each trial, so every trial counts once
+    and no share is inflated by trials that register many outcomes. `studies["n_primary_outcomes"]` still holds the
+    number of outcomes registered. `primary_outcomes.csv` itself always keeps every outcome.
+    """
     studies = pd.read_csv(PROCESSED_DIR / "studies.csv")
     outcomes = pd.read_csv(PROCESSED_DIR / "primary_outcomes.csv")
-    return add_derived_columns(studies, outcomes), outcomes
+    studies = add_derived_columns(studies, outcomes)
+    return studies, first_listed_outcomes(outcomes) if first_listed_only else outcomes
 
 
 def add_derived_columns(studies: pd.DataFrame, outcomes: pd.DataFrame) -> pd.DataFrame:
@@ -110,6 +123,7 @@ def cohort_summary_table(studies: pd.DataFrame, outcomes: pd.DataFrame) -> pd.Da
     inc = included(studies)
     inc_outcomes = outcomes[outcomes["cohort_inclusion_status"] == "included"]
     with_outcomes = inc[inc["n_primary_outcomes"] > 0]
+    n_registered = int(inc["n_primary_outcomes"].sum())
     n_inc = len(inc)
     multi = int((with_outcomes["n_primary_outcomes"] > 1).sum())
     multimodal = int(inc["is_multimodal"].astype(bool).sum())
@@ -117,7 +131,12 @@ def cohort_summary_table(studies: pd.DataFrame, outcomes: pd.DataFrame) -> pd.Da
         ("Master pool (before filtering)", f"{len(studies):,}", "all trials retrieved from CT.gov"),
         ("Final analytic cohort", f"{n_inc:,}", f"{n_inc / len(studies):.1%} of the pool"),
         ("Excluded", f"{len(studies) - n_inc:,}", f"{(len(studies) - n_inc) / len(studies):.1%} of the pool"),
-        ("Primary outcome rows (included trials)", f"{len(inc_outcomes):,}", "one row per registered primary outcome"),
+        ("Primary outcomes registered (included trials)", f"{n_registered:,}", "rows in primary_outcomes.csv"),
+        (
+            "Primary outcomes analysed",
+            f"{len(inc_outcomes):,}",
+            "the first-listed outcome of each trial" if len(inc_outcomes) < n_registered else "all registered outcomes",
+        ),
         (
             "Studies with more than one primary outcome",
             f"{multi:,}",
@@ -125,7 +144,7 @@ def cohort_summary_table(studies: pd.DataFrame, outcomes: pd.DataFrame) -> pd.Da
         ),
         (
             "Mean primary outcomes per study",
-            f"{len(inc_outcomes) / len(with_outcomes):.2f}",
+            f"{n_registered / len(with_outcomes):.2f}",
             f"over the {len(with_outcomes)} included trials with a registered primary outcome",
         ),
         ("Multimodal intervention trials", f"{multimodal:,}", f"{multimodal / n_inc:.1%} of included (behavioral + an active non-behavioral arm)"),

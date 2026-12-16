@@ -37,6 +37,8 @@ Latest extraction run: `full_20261109_104453`. Rules version: `conditions_field_
 6. **Instrument matching uses word-boundary logic** — do not revert to substring matching (caused ISI false positives). Run `tests/test_instrument_extraction.py` after lexicon changes
 7. **`pain_duration_inclusion` and feature/review flags are descriptive only** — never used to include/exclude
 
+8. **Analysis unit = first-listed primary outcome.** `analysis_data.load_tables()` keeps only `primary_outcome_index == 1` per trial (`FIRST_LISTED_ONLY`), so each trial counts once and shares are not inflated by multi-outcome trials. `primary_outcomes.csv` still holds every registered outcome and `studies.n_primary_outcomes` the registered count; the notebook, figures and `results_summary.md` use the first-listed outcome only
+
 ---
 
 ## Key paths

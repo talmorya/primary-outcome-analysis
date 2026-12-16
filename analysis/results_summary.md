@@ -2,17 +2,17 @@
 
 > Auto-generated after every notebook run; do not edit by hand. Numbers are recomputed from `data/processed/`; PDFs of the figures sit next to the PNGs; workings in `analysis/outcome_analysis.ipynb`.
 
-Run `full_20261109_104453`, rules `conditions_field_v3`: 824 included trials, 1900 primary outcomes. Outcome categories are rule-based aids, not manual coding; a trial with several categories counts in each. Percentages are shares of trials with at least one outcome of the type.
+Run `full_20261109_104453`, rules `conditions_field_v3`: 824 included trials, 811 analysed primary outcomes (first listed per trial). Each trial is represented by the primary outcome it lists first, so every trial counts once (trials register on average more outcomes, see section 2). Outcome categories are rule-based aids, not manual coding. Percentages are shares of trials whose first-listed outcome is of the type.
 
 ## 1. Psychological & cognitive therapy: interference or recovery?
 
-In the full cohort the category's trials register pain interference more often than pain recovery (56% vs 42% of trials), but in the single-category check the order **reverses** (recovery 59% vs interference 49%, n=39).
+In the full cohort the category's trials register pain interference more often than pain recovery (38% vs 30% of trials), but in the single-category check the order **reverses** (recovery 46% vs interference 28%, n=39).
 
 | Version (share of the category's trials) | Trials | Interference | Recovery |
 |---|---|---|---|
-| Full cohort | 173 | 56% | 42% |
-| Behavioral arms only (no active non-behavioral arm) | 148 | 58% | 40% |
-| Single intervention category only (purity check) | 39 | 49% | 59% |
+| Full cohort | 173 | 38% | 30% |
+| Behavioral arms only (no active non-behavioral arm) | 148 | 39% | 28% |
+| Single intervention category only (purity check) | 39 | 28% | 46% |
 
 ![Intervention category x outcome category, full cohort](figures/fig06_intervention_x_outcome.png)
 
@@ -24,11 +24,11 @@ In the full cohort the category's trials register pain interference more often t
 
 | Group | Trials | Interference (95% CI) | Recovery (95% CI) |
 |---|---|---|---|
-| Alone | 39 | 49% (34-64%) | 59% (43-73%) |
-| Combined | 134 | 58% (50-66%) | 37% (30-46%) |
+| Alone | 39 | 28% (17-44%) | 46% (32-61%) |
+| Combined | 134 | 41% (33-50%) | 25% (19-33%) |
 
-Alone vs combined: recovery p = 0.018, interference p = 0.360 (Fisher exact, exploratory).
- Recovery is 31-39% in each of the 6 companion groups, below the 'alone' value in all of them (no single partner stands out).
+Alone vs combined: recovery p = 0.017, interference p = 0.190 (Fisher exact, exploratory).
+ Recovery is 20-31% in each of the 6 companion groups, below the 'alone' value in all of them (no single partner stands out).
 
 ![Companions of Psychological & cognitive therapy and outcomes by what it is combined with](figures/fig15_companions_psychological_cognitive.png)
 
@@ -42,10 +42,10 @@ Alone vs combined: recovery p = 0.018, interference p = 0.360 (Fisher exact, exp
 
 Alone vs combined within a condition (both groups at least 10 trials):
 
-- Back pain: recovery 75% alone vs 39% combined (p = 0.012); interference 50% vs 69%.
-- Fibromyalgia: recovery 56% alone vs 17% combined (p = 0.007); interference 38% vs 58%.
+- Back pain: recovery 50% alone vs 27% combined (p = 0.129); interference 25% vs 50%.
+- Fibromyalgia: recovery 50% alone vs 11% combined (p = 0.004); interference 25% vs 44%.
 
-Interference, all Psychological & cognitive therapy trials vs other behavioral trials: Back pain 65% vs 51%; Fibromyalgia 52% vs 44%; Migraine 44% vs 28%; Headache (other types) 50% vs 21% (higher in 4 of 4).
+Interference, all Psychological & cognitive therapy trials vs other behavioral trials: Back pain 45% vs 32%; Fibromyalgia 38% vs 32%; Migraine 19% vs 22%; Headache (other types) 25% vs 14% (higher in 3 of 4).
 
 ### Therapy subtypes within Psychological & cognitive therapy
 
@@ -57,16 +57,16 @@ Of 175 trials (active-arm text; a trial can name several, 37 do; MBSR is filed u
 
 | Subtype | Pure n | Pure: interf. / recov. | Combined n | Combined: interf. / recov. | Recovery, pure vs combined |
 |---|---|---|---|---|---|
-| CBT | 23 | 61% / 65% | 87 | 61% / 38% | p = 0.032 |
-| ACT | 2 | 100% / 0% | 20 | 55% / 40% | p = 0.515 |
-| MBSR | 0 | - / - | 5 | 60% / 40% | - |
-| Psychotherapy | 13 | 38% / 54% | 16 | 62% / 44% | p = 0.715 |
-| Cognitive functional therapy | 0 | - / - | 10 | 100% / 50% | - |
-| Motivational interviewing | 4 | 50% / 75% | 8 | 0% / 0% | p = 0.018 |
-| Behavioral activation / therapy | 4 | 50% / 25% | 20 | 55% / 35% | p = 1.000 |
+| CBT | 23 | 30% / 52% | 87 | 46% / 29% | p = 0.047 |
+| ACT | 2 | 100% / 0% | 20 | 35% / 30% | p = 1.000 |
+| MBSR | 0 | - / - | 5 | 40% / 20% | - |
+| Psychotherapy | 13 | 15% / 46% | 16 | 38% / 31% | p = 0.466 |
+| Cognitive functional therapy | 0 | - / - | 10 | 50% / 40% | - |
+| Motivational interviewing | 4 | 25% / 25% | 8 | 0% / 0% | p = 0.333 |
+| Behavioral activation / therapy | 4 | 25% / 25% | 20 | 40% / 10% | p = 0.437 |
 | No named subtype | 0 | - / - | 0 | - / - | - |
 
-Net by subtype among pure trials (trials with a recovery outcome minus trials with an interference outcome; subtypes overlap, so these do not add up): CBT +1, ACT -2, Psychotherapy +2, Motivational interviewing +1, Behavioral activation / therapy -1.
+Net by subtype among pure trials (trials whose first-listed outcome is recovery minus those whose first outcome is interference; subtypes overlap, so these do not add up): CBT +5, ACT -2, Psychotherapy +4, Motivational interviewing +0, Behavioral activation / therapy +0.
 
 ![Co-occurrence of intervention categories (row: % of its trials that also carry the column)](figures/fig13_cooccurrence_heatmap.png)
 
@@ -81,7 +81,8 @@ Tables behind every figure: `analysis/tables/`.
 | Master pool (before filtering) | 936 |
 | Final analytic cohort | 824 |
 | Excluded | 112 |
-| Primary outcome rows (included trials) | 1,900 |
+| Primary outcomes registered (included trials) | 1,900 |
+| Primary outcomes analysed | 811 |
 | Studies with more than one primary outcome | 382 |
 | Mean primary outcomes per study | 2.34 |
 | Multimodal intervention trials | 101 |
@@ -113,17 +114,17 @@ Back pain 423 (51%), Fibromyalgia 212 (26%), Migraine 139 (17%), Headache (other
 
 ### Primary outcomes
 
-1893 outcomes in 809 trials (2.34 per trial; 47% of trials register more than one). Share of trials registering each type: pain recovery 47%, pain interference 46%, feasibility acceptability 12%, mechanistic 9%, mood 11%, physical performance 9%, associated symptoms 3%, healthcare use cost 2%. Top instruments: Visual Analog Scale (151), Numeric Rating Scale (121), Oswestry Disability Index (91), Fibromyalgia Impact Questionnaire (87), Brief Pain Inventory (59).
+First-listed outcome of 809 trials (trials register 2.34 outcomes on average; 47% register more than one). Share of trials whose first outcome is of each type: pain recovery 38%, pain interference 31%, feasibility acceptability 10%, mechanistic 6%, mood 6%, physical performance 5%, associated symptoms 2%, healthcare use cost 1%. Top instruments: Visual Analog Scale (98), Numeric Rating Scale (74), Fibromyalgia Impact Questionnaire (56), Oswestry Disability Index (44), Brief Pain Inventory (35).
 
 ![Primary outcomes by category and subcategory](figures/fig07_outcome_overview.png)
 
 ### Intervention category x outcome category
 
-Most frequent clinical outcome type per category (share of its trials; feasibility and mechanistic set aside): Physical rehabilitation pain interference (50%); Mind-body & integrative practice pain recovery (49%); Education & self-management pain interference (55%); Psychological & cognitive therapy pain interference (56%); Other behavioral treatment pain recovery (41%); Digital health delivery pain interference (53%); Neuroplastic recovery therapy pain interference (58%); Multidisciplinary / interdisciplinary program pain interference (80%); Occupational ergonomics & return-to-work pain interference (63%); Experimental / mechanistic research paradigm pain recovery (25%). Figures in section 1.
+Most frequent clinical outcome type per category (share of its trials; feasibility and mechanistic set aside): Physical rehabilitation pain recovery (41%); Mind-body & integrative practice pain recovery (40%); Education & self-management pain recovery (38%); Psychological & cognitive therapy pain interference (38%); Other behavioral treatment pain recovery (31%); Digital health delivery pain interference (38%); Neuroplastic recovery therapy pain recovery (44%); Multidisciplinary / interdisciplinary program pain interference (63%); Occupational ergonomics & return-to-work pain recovery (44%); Experimental / mechanistic research paradigm pain recovery (25%). Figures in section 1.
 
 ### Over time
 
-Share of outcomes, up to 2009 to 2020-2026: pain recovery 34% to 26%; pain interference 39% to 24%; feasibility acceptability 7% to 19%; mechanistic 3% to 12%.
+Share of outcomes, up to 2009 to 2020-2026: pain recovery 41% to 39%; pain interference 41% to 28%; feasibility acceptability 4% to 12%; mechanistic 4% to 8%.
 
 ![Outcome categories over time](figures/fig08_outcomes_over_time.png)
 
@@ -131,7 +132,7 @@ Share of outcomes, up to 2009 to 2020-2026: pain recovery 34% to 26%; pain inter
 
 ### Condition x outcome category
 
-Recovery / interference share of each condition's trials: Back pain 50% / 54%; Fibromyalgia 33% / 46%; Migraine 53% / 31%; Headache (other types) 67% / 29%.
+Recovery / interference share of each condition's trials: Back pain 39% / 34%; Fibromyalgia 28% / 34%; Migraine 45% / 21%; Headache (other types) 55% / 17%.
 
 ![Condition x outcome category](figures/fig10_condition_x_outcome.png)
 
