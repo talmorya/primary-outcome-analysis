@@ -1,7 +1,7 @@
 # Analytic cohort statistics
 
 **Run ID:** `cohort_conditions_field_v3`
-**Generated:** 2026-12-16 17:26 UTC
+**Generated:** 2026-12-17 10:58 UTC
 
 Auto-generated from `data/processed/studies.csv` on each `finalize_cohort` run.
 Inclusion rules: `docs/COHORT_FILTERING_RULES.md`. Column definitions: `docs/DATA_COLUMNS.md`.
@@ -58,15 +58,18 @@ Pipe-joined; study counts may sum to > cohort size.
 | Category | Studies |
 |---|---:|
 | `physical_rehabilitation` | 535 |
-| `psychological_cognitive` | 483 |
-| `education_self_management` | 447 |
 | `mind_body_integrative` | 376 |
 | `other_behavioral_treatment` | 310 |
+| `self_management` | 304 |
+| `cognitive_behavioral_skills` | 276 |
+| `acceptance_mindfulness` | 265 |
+| `pain_reattribution_neural_retraining` | 219 |
 | `digital_health_delivery` | 139 |
-| `neuroplastic_recovery_therapy` | 49 |
 | `multidisciplinary_interdisciplinary` | 43 |
 | `occupational_ergonomics_rtw` | 31 |
 | `experimental_research_paradigm` | 26 |
+| `unspecified_psychotherapy` | 14 |
+| `emotion_trauma_psychotherapy` | 13 |
 
 ### Multimodal vs not multimodal
 

@@ -1,9 +1,6 @@
 subtype,trials,n,pain_interference,pain_recovery,pain_interference_pct,pain_recovery_pct
-CBT,200,198,67,64,34.0,32.0
-ACT,70,70,32,13,46.0,19.0
-"Mindfulness-based (MBSR, MBCT)",231,229,75,51,33.0,22.0
-Psychotherapy,48,47,12,14,26.0,30.0
-Cognitive functional therapy,12,12,6,5,50.0,42.0
-Motivational interviewing,25,25,5,2,20.0,8.0
-Behavioral activation / therapy,43,43,14,11,33.0,26.0
-No named subtype,0,0,0,0,,
+Cognitive-behavioral & skills-based,276,272,92,84,34.0,31.0
+Acceptance & mindfulness-based,265,263,95,57,36.0,22.0
+"Emotion-, trauma- & relationship-focused psychotherapy",13,13,1,7,8.0,54.0
+"Pain reattribution, fear-exposure & neural retraining",219,218,65,81,30.0,37.0
+Unspecified / umbrella psychotherapy,14,14,6,3,43.0,21.0

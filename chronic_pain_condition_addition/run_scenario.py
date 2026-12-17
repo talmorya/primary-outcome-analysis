@@ -173,6 +173,15 @@ def write_comparison() -> Path:
     (nm, im, rm), (na, ia, ra) = row(main_t, "only_this_category"), row(added_t, "only_this_category")
     (_, imc, rmc), (_, iac, rac) = row(main_t, "with_any_other_category"), row(added_t, "with_any_other_category")
 
+    # interference versus other behavioral trials of the same condition (extended cohort, conditions with >= 10 trials in both groups)
+    cond = ad.condition_outcome_table(studies, outcomes, focus, (interf, recov)).set_index(["condition", "group"])
+    cond_rows = [
+        (c, pct(cond.loc[(c, "all"), interf], cond.loc[(c, "all"), "n"]), pct(cond.loc[(c, "other_trials"), interf], cond.loc[(c, "other_trials"), "n"]))
+        for c in dict.fromkeys(cond.index.get_level_values("condition"))
+        if cond.loc[(c, "all"), "n"] >= 10 and cond.loc[(c, "other_trials"), "n"] >= 10
+    ]
+    n_higher = sum(1 for _, i, o in cond_rows if i > o)
+
     summary = (
         f"Main cohort: trials with a psychological category used alone (no category outside the five) have a first-listed outcome of recovery in {rm:.0f}% "
         f"and interference in {im:.0f}% (n={nm}); combined with other categories {rmc:.0f}% and {imc:.0f}%. "

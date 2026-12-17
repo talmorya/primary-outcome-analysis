@@ -1,11 +1,14 @@
 ,pain_recovery,pain_interference,feasibility_acceptability,mechanistic,mood,physical_performance,associated_symptoms,healthcare_use_cost,other
 Physical rehabilitation,34.7,33.2,8.9,4.3,6.6,6.8,1.7,0.4,3.4
-Psychological & cognitive therapy,25.3,34.4,14.0,3.6,13.1,1.1,2.5,2.3,3.6
-Education & self-management,32.0,30.0,13.8,3.0,7.2,2.5,2.2,3.2,6.0
 Mind-body & integrative practice,38.1,25.0,14.0,5.5,8.8,1.8,1.2,0.0,5.5
 Other behavioral treatment,30.5,27.2,14.0,4.7,8.2,2.9,1.1,5.4,6.1
+Self-management (habits & lifestyle),27.4,32.1,15.3,3.3,6.6,2.6,3.3,4.0,5.5
+Acceptance & mindfulness-based,21.2,35.6,16.4,4.0,16.4,0.4,0.8,1.6,3.6
+Cognitive-behavioral & skills-based,28.5,33.9,11.6,2.9,11.6,1.7,4.1,2.5,3.3
+"Pain reattribution, fear-exposure & neural retraining",37.0,29.0,12.0,2.5,8.5,2.0,0.0,2.5,6.5
 Digital health delivery,29.3,34.1,18.7,4.1,4.9,0.8,0.8,0.8,6.5
-Neuroplastic recovery therapy,36.2,34.0,19.1,0.0,6.4,2.1,0.0,0.0,2.1
 Multidisciplinary / interdisciplinary program,28.2,59.0,0.0,0.0,5.1,5.1,0.0,2.6,0.0
 Occupational ergonomics & return-to-work,40.0,43.3,3.3,0.0,3.3,3.3,0.0,0.0,6.7
 Experimental / mechanistic research paradigm,27.8,11.1,0.0,38.9,0.0,11.1,5.6,0.0,5.6
+"Emotion-, trauma- & relationship-focused psychotherapy",53.8,7.7,38.5,0.0,0.0,0.0,0.0,0.0,0.0
+Unspecified / umbrella psychotherapy,27.3,54.5,0.0,9.1,0.0,0.0,0.0,0.0,9.1

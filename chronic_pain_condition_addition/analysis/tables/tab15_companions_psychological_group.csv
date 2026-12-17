@@ -1,0 +1,10 @@
+group,n,pain_interference,pain_recovery,pain_interference_pct,pain_recovery_pct
+only_this_category,161,50,54,31.0,34.0
+with_any_other_category,453,148,141,33.0,31.0
+physical_rehabilitation,240,95,71,40.0,30.0
+mind_body_integrative,172,52,54,30.0,31.0
+other_behavioral_treatment,72,19,28,26.0,39.0
+self_management,168,61,45,36.0,27.0
+digital_health_delivery,82,26,25,32.0,30.0
+multidisciplinary_interdisciplinary,24,13,7,54.0,29.0
+occupational_ergonomics_rtw,10,6,3,60.0,30.0
