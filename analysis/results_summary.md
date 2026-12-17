@@ -67,6 +67,12 @@ Of 352 trials (a trial can carry several categories, 75 do): 162 Cognitive-behav
 
 Net by category among pure trials (trials whose first-listed outcome is recovery minus those whose first outcome is interference; categories overlap, so these do not add up): Cognitive-behavioral & skills-based +2, Acceptance & mindfulness-based -3, Emotion-, trauma- & relationship-focused psychotherapy +3, Pain reattribution, fear-exposure & neural retraining +5, Unspecified / umbrella psychotherapy +2.
 
+### All categories side by side
+
+First-listed outcome in three buckets (recovery, interference, all other), for trials combining the category with another (left) and pure trials (right); the psychological categories are grouped at the top.
+
+![Outcome buckets by intervention category: combined vs pure](figures/fig19_outcome_buckets_combined_vs_pure.png)
+
 ![Co-occurrence of intervention categories (row: % of its trials that also carry the column)](figures/fig13_cooccurrence_heatmap.png)
 
 ## 2. Overview of the other results

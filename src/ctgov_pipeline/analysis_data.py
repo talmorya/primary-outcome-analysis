@@ -245,6 +245,28 @@ def outcome_by_group(
     return CrossTab(rows, trials, n_trials, n_rows, int(merged["nct_id"].nunique()), len(sub))
 
 
+def category_display_order(studies: pd.DataFrame) -> list[str]:
+    """Taxonomy order for side-by-side comparisons: the five psychological categories first, then the rest as configured."""
+    present = [key for key in intervention_labels() if key in studies.columns.str.removeprefix("has_")]
+    rest = [key for key in present if key not in PSYCH_CATEGORIES]
+    return list(PSYCH_CATEGORIES) + rest
+
+
+def outcome_buckets_by_category(studies: pd.DataFrame, outcomes: pd.DataFrame, *, pure: bool) -> pd.DataFrame:
+    """Per intervention category (taxonomy order, psychological five first): trials and how many have a first-listed outcome
+    in each bucket: pain recovery, pain interference, everything else. `pure`: trials with exactly one intervention category;
+    otherwise trials that carry the category together with at least one other."""
+    query = "n_intervention_categories == 1" if pure else "n_intervention_categories > 1"
+    ct = outcome_by_group(studies, outcomes, study_query=query)
+    rows = ct.rows.reindex(columns=[c for c in ("pain_recovery", "pain_interference")], fill_value=0)
+    table = pd.DataFrame(index=category_display_order(studies))
+    table["n"] = ct.n_trials.reindex(table.index).fillna(0).astype(int)
+    table["pain_recovery"] = rows["pain_recovery"].reindex(table.index).fillna(0).astype(int)
+    table["pain_interference"] = rows["pain_interference"].reindex(table.index).fillna(0).astype(int)
+    table["other"] = ct.rows.sum(axis=1).reindex(table.index).fillna(0).astype(int) - table["pain_recovery"] - table["pain_interference"]
+    return table
+
+
 def intervention_keys_by_size(studies: pd.DataFrame) -> list[str]:
     """Intervention category keys present among included trials, most frequent first."""
     inc = included(studies)

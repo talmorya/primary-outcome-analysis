@@ -21,7 +21,10 @@ from .analysis_data import (
     companion_outcome_table,
     companions,
     condition_outcome_table,
+    PSYCH_CATEGORIES,
     cooccurrence,
+    intervention_labels,
+    outcome_buckets_by_category,
     included,
     intervention_keys_by_size,
     psychological_subtypes,
@@ -539,4 +542,46 @@ def plot_psych_subtypes(
     for ax in (ax1, ax2):
         ax.grid(axis="y", visible=False)
     fig.tight_layout()
+    return fig
+
+
+def plot_outcome_buckets(studies: pd.DataFrame, outcomes: pd.DataFrame, *, min_n: int = 10) -> plt.Figure:
+    """First-listed outcome of every intervention category in three buckets (pain recovery, pain interference, all other
+    outcomes): left, trials that combine the category with another; right, pure trials (the category alone).
+    The five psychological categories sit together at the top."""
+    labels = intervention_labels()
+    colors = {"pain_recovery": OUTCOME_COLORS["pain_recovery"], "pain_interference": OUTCOME_COLORS["pain_interference"], "other": "#b8bec6"}
+    names = {"pain_recovery": "pain recovery", "pain_interference": "pain interference", "other": "all other outcomes"}
+    panels = [("Combined with at least one other category", False), ("Pure: the category alone", True)]
+    tables = [outcome_buckets_by_category(studies, outcomes, pure=pure) for _, pure in panels]
+    order = list(tables[0].index)
+    y = np.arange(len(order))
+    fig, axes = plt.subplots(1, 2, figsize=(16, 0.55 * len(order) + 2.6), sharey=True)
+    for ax, (title, _), table in zip(axes, panels, tables):
+        left = np.zeros(len(order))
+        for bucket in ("pain_recovery", "pain_interference", "other"):
+            pct = np.array([100 * table.loc[k, bucket] / table.loc[k, "n"] if table.loc[k, "n"] else 0 for k in order])
+            small = np.array([0 < table.loc[k, "n"] < min_n for k in order])
+            ax.barh(y[~small], pct[~small], left=left[~small], color=colors[bucket], label=names[bucket], height=0.72)
+            ax.barh(y[small], pct[small], left=left[small], color=colors[bucket], alpha=0.4, hatch="//", edgecolor="white", height=0.72)
+            for yi, p, l in zip(y, pct, left):
+                if p >= 7:
+                    ax.text(l + p / 2, yi, f"{p:.0f}", ha="center", va="center", fontsize=8.5, color="white" if bucket != "other" else "#333333")
+            left += pct
+        for yi, k in zip(y, order):
+            n = table.loc[k, "n"]
+            ax.text(101, yi, f"n={n}" + (" (unstable)" if 0 < n < min_n else "" if n else " (none)"), va="center", fontsize=8, color="#555555")
+        ax.axhline(len(PSYCH_CATEGORIES) - 0.5, color="#333333", lw=1, ls="--")
+        ax.set_xlim(0, 100)
+        ax.set_xlabel("% of the category's trials by first-listed outcome")
+        ax.set_title(title, fontsize=11)
+        ax.grid(axis="y", visible=False)
+    axes[0].set_yticks(y)
+    axes[0].set_yticklabels([("   " if k in PSYCH_CATEGORIES else "") + labels[k] for k in order])
+    axes[0].invert_yaxis()
+    axes[0].text(-0.02, -0.9, "Psychological categories", transform=axes[0].get_yaxis_transform(), ha="right", fontsize=9, style="italic", color="#2b6cb0")
+    handles, names_ = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names_, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("Outcome distribution by intervention category (first-listed primary outcome; faded, hatched: fewer than 10 trials)", fontsize=12)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.96))
     return fig

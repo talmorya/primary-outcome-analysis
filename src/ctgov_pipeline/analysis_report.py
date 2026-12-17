@@ -146,6 +146,14 @@ def _focus_section(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[s
             f"**Reading.** {reading}Caution: the 'alone' group is small (n={int(a['n'])}), tests are uncorrected, and outcome categories are rule-based aids.",
         ]
     out += ["", _condition_part(studies, outcomes, labels), "", _subtype_part(studies, outcomes, labels), ""]
+    out += [
+        "### All categories side by side",
+        "",
+        "First-listed outcome in three buckets (recovery, interference, all other), for trials combining the category with another (left) and pure trials (right); the psychological categories are grouped at the top.",
+        "",
+        _fig("fig19_outcome_buckets_combined_vs_pure", "Outcome buckets by intervention category: combined vs pure"),
+        "",
+    ]
     out += [_fig("fig13_cooccurrence_heatmap", "Co-occurrence of intervention categories (row: % of its trials that also carry the column)")]
     return "\n".join(out)
 
