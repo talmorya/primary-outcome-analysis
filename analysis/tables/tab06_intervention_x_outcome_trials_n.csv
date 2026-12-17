@@ -1,11 +1,14 @@
 ,pain_recovery,pain_interference,feasibility_acceptability,mechanistic,mood,physical_performance,associated_symptoms,healthcare_use_cost,other
 Physical rehabilitation,161,125,23,20,15,33,7,1,3
-Education & self-management,98,88,25,6,16,9,6,4,5
-Psychological & cognitive therapy,76,97,29,10,24,5,6,1,3
 Mind-body & integrative practice,109,73,17,18,15,7,2,0,3
+Self-management (habits & lifestyle),59,60,21,5,7,6,6,3,3
 Other behavioral treatment,53,52,21,14,14,7,2,5,1
+Cognitive-behavioral & skills-based,51,62,15,3,14,4,5,1,3
+"Pain reattribution, fear-exposure & neural retraining",60,49,8,2,9,4,0,2,2
+Acceptance & mindfulness-based,32,51,16,5,13,1,2,0,0
 Digital health delivery,26,30,13,5,3,1,1,0,0
-Neuroplastic recovery therapy,16,14,3,0,1,1,0,0,1
 Multidisciplinary / interdisciplinary program,9,22,0,0,1,2,0,1,0
 Occupational ergonomics & return-to-work,12,11,1,0,0,1,0,0,2
 Experimental / mechanistic research paradigm,4,2,0,7,0,2,1,0,0
+"Emotion-, trauma- & relationship-focused psychotherapy",7,1,2,0,0,0,0,0,0
+Unspecified / umbrella psychotherapy,2,3,0,2,1,0,0,0,0

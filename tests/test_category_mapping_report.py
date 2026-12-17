@@ -16,7 +16,7 @@ class CategoryMappingReportTests(unittest.TestCase):
         studies = pd.DataFrame(
             {
                 "cohort_inclusion_status": ["included", "included", "excluded"],
-                "intervention_categories": ["psychological_cognitive | digital_health_delivery", "other_behavioral_treatment", "psychological_cognitive"],
+                "intervention_categories": ["cognitive_behavioral_skills | digital_health_delivery", "other_behavioral_treatment", "cognitive_behavioral_skills"],
                 "is_multimodal": [False, True, False],
                 "control_arm_types": ["usual_care", "", ""],
             }
@@ -36,7 +36,7 @@ class CategoryMappingReportTests(unittest.TestCase):
         self.assertIn("2 included trials, 2 primary-outcome rows", text)  # excluded trials are not counted
         self.assertIn("| | pain_intensity | 1 (50.0%) | 1 |", text)
         self.assertIn("pressure pain", text)  # mechanistic patterns listed
-        self.assertIn("`psychological_cognitive` | Psychological & cognitive therapy | 1 (50.0%)", text)
+        self.assertIn("`cognitive_behavioral_skills` | Cognitive-behavioral & skills-based | 1 (50.0%)", text)
         self.assertIn("`other_behavioral_treatment`", text)
         self.assertIn("Comparator arm patterns", text)
 

@@ -1,11 +1,14 @@
 ,pain_recovery,pain_interference,feasibility_acceptability,mechanistic,mood,physical_performance,associated_symptoms,healthcare_use_cost,other
 Physical rehabilitation,40.8,28.2,5.8,6.8,1.9,13.6,1.9,0.0,1.0
 Other behavioral treatment,21.3,28.0,21.3,6.7,10.7,6.7,1.3,4.0,0.0
-Psychological & cognitive therapy,38.1,28.6,14.3,6.3,11.1,1.6,0.0,0.0,0.0
 Mind-body & integrative practice,58.3,18.8,6.2,10.4,6.2,0.0,0.0,0.0,0.0
-Education & self-management,45.2,23.8,11.9,2.4,4.8,0.0,2.4,2.4,7.1
+Cognitive-behavioral & skills-based,43.8,31.2,9.4,0.0,12.5,3.1,0.0,0.0,0.0
+Self-management (habits & lifestyle),34.6,26.9,15.4,3.8,7.7,0.0,3.8,0.0,7.7
+Acceptance & mindfulness-based,26.1,30.4,26.1,8.7,8.7,0.0,0.0,0.0,0.0
+"Pain reattribution, fear-exposure & neural retraining",66.7,13.3,6.7,0.0,0.0,0.0,0.0,6.7,6.7
 Digital health delivery,45.5,45.5,9.1,0.0,0.0,0.0,0.0,0.0,0.0
 Experimental / mechanistic research paradigm,16.7,0.0,0.0,50.0,0.0,16.7,16.7,0.0,0.0
 Occupational ergonomics & return-to-work,66.7,33.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0
 Multidisciplinary / interdisciplinary program,0.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
-Neuroplastic recovery therapy,75.0,0.0,25.0,0.0,0.0,0.0,0.0,0.0,0.0
+Unspecified / umbrella psychotherapy,50.0,0.0,0.0,50.0,0.0,0.0,0.0,0.0,0.0
+"Emotion-, trauma- & relationship-focused psychotherapy",33.3,33.3,33.3,0.0,0.0,0.0,0.0,0.0,0.0

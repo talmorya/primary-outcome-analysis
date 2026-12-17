@@ -1,4 +1,4 @@
-version: "2.3.0"
+version: "3.0.0"
 
 # Treatment-oriented intervention categories (active arms only; comparators excluded).
 # Comparator arms: matched against intervention arm NAME only (not description).
@@ -56,67 +56,113 @@ control_arm:
     - "improved treatment as usual"
 
 categories:
-  psychological_cognitive:
-    label: "Psychological & cognitive therapy"
+  cognitive_behavioral_skills:
+    label: "Cognitive-behavioral & skills-based"
     description: >
-      Changing thoughts, cognitive distortions, and behavioral coping (not brain-retraining
-      or exposure-based unlearning of pain loops). Mindfulness-based methods (MBSR, MBCT)
-      sit here, not under mind_body_integrative. Behavioral activation stays here;
-      graded activity/exposure belong under neuroplastic_recovery_therapy.
+      Cognitive-Behavioral & Skills-Based Self-Management. Modifies maladaptive cognitions
+      (catastrophizing, appraisals), changes conditioned behaviors/activity patterns, and
+      teaches structured coping, problem-solving or arousal-regulation skills to manage pain
+      and functioning.
     patterns:
       - "cognitive\\s+behav"
       - "cognitive-behavioral"
       - "\\bcbt\\b"
       - "\\bcbgt\\b"
-      - "acceptance\\s+and\\s+commitment"
-      - "\\bact\\b"
-      - "psychotherapy"
-      - "psychodynamic"
-      - "interpersonal\\s+therapy"
       - "behavioral\\s+therapy"
       - "behavioural\\s+therapy"
-      - "emdr"
-      - "eye[- ]movement[- ]desensitization"
-      - "eye\\s+movement\\s+desensitization"
-      - "dialectical\\s+behavior"
-      - "\\bdbt\\b"
-      - "motivational\\s+interview"
       - "operant\\s+behavioral"
-      - "emotional\\s+regulation"
-      - "\\bpbre\\b"
-      - "cognitive\\s+functional"
-      - "\\bcft\\b"
+      - "behavioral\\s+activation"
+      - "behavioural\\s+activation"
+      - "graded\\s+activity"
       - "problem[- ]solving\\s+therapy"
       - "problem\\s+solving\\s+therapy"
       - "\\bpst\\b"
-      - "behavioral\\s+activation"
-      - "behavioural\\s+activation"
+      - "cognitive\\s+functional"
+      - "\\bcft\\b"
+      - "dialectical\\s+behavior"
+      - "\\bdbt\\b"
+      - "emotional\\s+regulation"
+      - "\\bpbre\\b"
+      - "motivational\\s+interview"
+      - "coping\\s+skills"
+      - "pain\\s+coping"
+
+  acceptance_mindfulness:
+    label: "Acceptance & mindfulness-based"
+    description: >
+      Acceptance & Mindfulness-Based Approaches. Fosters non-judgmental, present-moment
+      awareness of sensations, thoughts and emotions to reduce reactivity and rumination,
+      alongside psychological flexibility and values-based action. ACT is matched as the
+      capitalised abbreviation only (never the word "act").
+    patterns:
+      - "acceptance\\s+and\\s+commitment"
+      - "(?-i:\\bACT\\b)"
       - "mindful"
+      - "mindfulness"
       - "\\bmbsr\\b"
       - "\\bmbct\\b"
-      - "mindfulness"
 
-  neuroplastic_recovery_therapy:
-    label: "Neuroplastic recovery therapy"
+  emotion_trauma_psychotherapy:
+    label: "Emotion-, trauma- & relationship-focused psychotherapy"
     description: >
-      Brain-retraining approaches aimed at unlearning maladaptive neural pain loops
-      (PRT, EAET, graded exposure/activity, amygdala retraining, sensory discrimination),
-      distinct from general cognitive coping.
+      Emotion-, Trauma- & Relationship-Focused Psychotherapies. Accesses and processes
+      unresolved trauma, adverse life experiences, psychological conflicts and avoided primary
+      emotions, and shifts interpersonal dynamics that sensitize neural danger pathways.
     patterns:
+      - "emotional\\s+awareness\\s+and\\s+expression"
+      - "\\beaet\\b"
+      - "psychodynamic"
+      - "interpersonal\\s+therapy"
+      - "emdr"
+      - "eye[- ]movement[- ]desensitization"
+      - "eye\\s+movement\\s+desensitization"
+
+  pain_reattribution_neural_retraining:
+    label: "Pain reattribution, fear-exposure & neural retraining"
+    description: >
+      Pain Reattribution, Fear-Exposure & Neural Retraining. Targets the brain's danger/alarm
+      mechanism and central sensory processing: updating pain beliefs through pain/neuroscience
+      education and psychoeducation (including education booklets and videos), exposing the
+      patient to feared movements/sensations, and recalibrating cortical sensory maps.
+    patterns:
+      - "pain\\s+education"
+      - "pain\\s+neuroscience\\s+education"
+      - "\\bpne\\b"
+      - "pain\\s+neurobiology"
+      - "neurobiology\\s+of\\s+pain"
+      - "psychoeducation"
+      - "psycho-education"
+      - "patient\\s+education"
+      - "the\\s+back\\s+book"
+      - "back\\s+book"
+      - "back\\s+guide"
+      - "comic[- ]?book"
+      - "booklet"
+      - "educational\\s+video"
       - "pain\\s+reprocess"
       - "pain\\s+re-processing"
       - "\\bprt\\b"
-      - "emotional\\s+awareness\\s+and\\s+expression"
-      - "\\beaet\\b"
       - "exposure\\s+therapy"
       - "graded\\s+exposure"
-      - "graded\\s+activity"
       - "amygdala\\s+retrain"
       - "amygdala\\s+and\\s+insula\\s+retrain"
       - "\\barp\\b"
       - "two[- ]point\\s+discrimination"
       - "sensory\\s+discrimination"
       - "tactile\\s+discrimination"
+
+  unspecified_psychotherapy:
+    label: "Unspecified / umbrella psychotherapy"
+    description: >
+      General psychotherapy not specific enough to assign to one of the four psychological
+      categories above. An arm only gets this category when it matches none of them.
+    unless_matched:
+      - cognitive_behavioral_skills
+      - acceptance_mindfulness
+      - emotion_trauma_psychotherapy
+      - pain_reattribution_neural_retraining
+    patterns:
+      - "psychotherapy"
 
   mind_body_integrative:
     label: "Mind-body & integrative practice"
@@ -157,21 +203,14 @@ categories:
       - "\\bbbat\\b"
       - "grinberg\\s+method"
 
-  education_self_management:
-    label: "Education & self-management"
+  self_management:
+    label: "Self-management (habits & lifestyle)"
     description: >
-      Educational and habit-focused tools to conceptualize pain and alter daily
-      routines (includes pain education, booklets/decision aids, and lifestyle content).
+      Habit-focused self-management of daily routines: eating, sleeping and other lifestyle
+      content, pacing, coaching, decision support. Pain education and psychoeducation sit under
+      pain_reattribution_neural_retraining.
     patterns:
-      - "pain\\s+education"
-      - "pain\\s+neuroscience\\s+education"
-      - "\\bpne\\b"
-      - "psychoeducation"
-      - "psycho-education"
-      - "patient\\s+education"
       - "self[- ]management"
-      - "coping\\s+skills"
-      - "pain\\s+coping"
       - "coaching"
       - "counsel"
       - "pacing"
@@ -188,18 +227,10 @@ categories:
       - "light\\s+exposure"
       - "light\\s+deprivation"
       - "wellness"
-      - "the\\s+back\\s+book"
-      - "back\\s+book"
-      - "back\\s+guide"
-      - "comic[- ]?book"
-      - "booklet"
-      - "educational\\s+video"
       - "decision\\s+aid"
       - "shared\\s+decision[- ]making"
       - "shared\\s+decision\\s+making"
       - "energy\\s+conservation"
-      - "pain\\s+neurobiology"
-      - "neurobiology\\s+of\\s+pain"
 
   physical_rehabilitation:
     label: "Physical rehabilitation"
@@ -283,7 +314,7 @@ categories:
     label: "Digital health delivery"
     description: >
       Technology-mediated delivery (apps, telehealth, VR); may co-occur with content
-      categories (e.g. app-based CBT → psychological_cognitive + digital_health_delivery).
+      categories (e.g. app-based CBT → cognitive_behavioral_skills + digital_health_delivery).
     patterns:
       - "internet-delivered"
       - "internet[- ]mediated"

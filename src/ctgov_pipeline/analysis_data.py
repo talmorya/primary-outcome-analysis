@@ -36,11 +36,24 @@ PERIOD_LABELS = ["up to 2009", "2010-2014", "2015-2019", "2020-2026"]
 # Analysis choice: each trial is represented by the primary outcome it lists first (the CT.gov data tables keep all).
 FIRST_LISTED_ONLY = True
 CROSSTAB_DROP_SUBCATEGORIES = ("not_an_outcome_measure",)
+# The five psychological categories of the taxonomy, analysed together as one focus group ("psychological_group").
+PSYCH_CATEGORIES = (
+    "cognitive_behavioral_skills",
+    "acceptance_mindfulness",
+    "emotion_trauma_psychotherapy",
+    "pain_reattribution_neural_retraining",
+    "unspecified_psychotherapy",
+)
+PSYCH_GROUP = "psychological_group"
+PSYCH_GROUP_LABEL = "Psychological & cognitive therapies"
 SHORT_LABELS = {
-    "psychological_cognitive": "Psychological & cognitive",
-    "neuroplastic_recovery_therapy": "Neuroplastic recovery",
+    "cognitive_behavioral_skills": "Cognitive-behavioral & skills",
+    "acceptance_mindfulness": "Acceptance & mindfulness",
+    "emotion_trauma_psychotherapy": "Emotion/trauma psychotherapy",
+    "pain_reattribution_neural_retraining": "Pain reattribution & retraining",
+    "unspecified_psychotherapy": "Unspecified psychotherapy",
     "mind_body_integrative": "Mind-body & integrative",
-    "education_self_management": "Education & self-mgmt",
+    "self_management": "Self-management",
     "physical_rehabilitation": "Physical rehabilitation",
     "occupational_ergonomics_rtw": "Occupational / RTW",
     "multidisciplinary_interdisciplinary": "Multidisciplinary",
@@ -100,6 +113,10 @@ def add_derived_columns(studies: pd.DataFrame, outcomes: pd.DataFrame) -> pd.Dat
     studies["n_intervention_categories"] = studies["intervention_list"].str.len()
     for cat in intervention_labels():
         studies[f"has_{cat}"] = studies["intervention_list"].apply(lambda cats, c=cat: c in cats)
+    # the five psychological categories as one group; "outside" = intervention categories not in the group
+    studies[f"has_{PSYCH_GROUP}"] = studies["intervention_list"].apply(lambda cats: bool(set(PSYCH_CATEGORIES) & set(cats)))
+    studies["n_outside_psychological"] = studies["intervention_list"].apply(lambda cats: len(set(cats) - set(PSYCH_CATEGORIES)))
+    studies["psychological_group_list"] = studies[f"has_{PSYCH_GROUP}"].apply(lambda has: [PSYCH_GROUP] if has else [])
 
     cond_labels = condition_labels(studies.columns)
     studies["condition_list"] = studies.apply(
@@ -113,6 +130,19 @@ def add_derived_columns(studies: pd.DataFrame, outcomes: pd.DataFrame) -> pd.Dat
     counts = outcomes.groupby("nct_id").size()
     studies["n_primary_outcomes"] = studies["nct_id"].map(counts).fillna(0).astype(int)
     return studies
+
+
+def focus_members(category: str) -> tuple[str, ...]:
+    """Taxonomy keys behind a focus category: the five psychological ones for `psychological_group`, else the key itself."""
+    return PSYCH_CATEGORIES if category == PSYCH_GROUP else (category,)
+
+
+def _focus_masks(inc: pd.DataFrame, category: str) -> tuple[pd.Series, pd.Series]:
+    """(carries the focus category, number of its intervention categories outside the focus category)."""
+    members = set(focus_members(category))
+    has = inc["intervention_list"].apply(lambda cats: bool(members & set(cats)))
+    outside = inc["intervention_list"].apply(lambda cats: len(set(cats) - members))
+    return has, outside
 
 
 def included(studies: pd.DataFrame) -> pd.DataFrame:
@@ -233,13 +263,14 @@ def cooccurrence(studies: pd.DataFrame) -> pd.DataFrame:
 def companions(studies: pd.DataFrame, category: str) -> tuple[int, pd.Series]:
     """Trials carrying `category`, and how many of them also carry each other category.
 
-    The first entry of the series, "(none: only this category)", counts trials with no other category.
+    The first entry of the series, "(none: only this category)", counts trials with no category outside the focus category.
     """
     inc = included(studies)
-    inc = inc[inc[f"has_{category}"]]
-    counts = {"(none: only this category)": int((inc["n_intervention_categories"] == 1).sum())}
+    has, outside = _focus_masks(inc, category)
+    inc, outside = inc[has], outside[has]
+    counts = {"(none: only this category)": int((outside == 0).sum())}
     for key in intervention_keys_by_size(studies):
-        if key != category:
+        if key not in focus_members(category):
             counts[key] = int(inc[f"has_{key}"].sum())
     series = pd.Series(counts)
     return len(inc), pd.concat([series.iloc[:1], series.iloc[1:].sort_values(ascending=False)])
@@ -257,18 +288,23 @@ def companion_outcome_table(
     overall by companion group (only this category / with any other / with each other category; groups overlap).
     Only trials with at least one primary outcome (excluding `not_an_outcome_measure`) are counted.
     """
-    inc = included(studies)
-    inc = inc[inc[f"has_{category}"]]
+    inc = included(studies).copy()
+    has, inc["_outside"] = _focus_masks(inc, category)
+    inc = inc[has]
     sub = outcomes[(outcomes["cohort_inclusion_status"] == "included") & ~outcomes["outcome_subcategory"].isin(CROSSTAB_DROP_SUBCATEGORIES)]
     registered = sub.groupby("nct_id")["outcome_category"].agg(set)
     inc = inc[inc["nct_id"].isin(registered.index)].copy()
     for oc in outcome_categories:
         inc[oc] = inc["nct_id"].map(lambda nct, c=oc: c in registered[nct])
     groups = [
-        ("only_this_category", inc["n_intervention_categories"] == 1),
-        ("with_any_other_category", inc["n_intervention_categories"] > 1),
+        ("only_this_category", inc["_outside"] == 0),
+        ("with_any_other_category", inc["_outside"] > 0),
     ]
-    groups += [(key, inc[f"has_{key}"]) for key in intervention_keys_by_size(studies) if key != category and inc[f"has_{key}"].sum() >= min_n]
+    groups += [
+        (key, inc[f"has_{key}"])
+        for key in intervention_keys_by_size(studies)
+        if key not in focus_members(category) and inc[f"has_{key}"].sum() >= min_n
+    ]
     rows = [{"group": name, "n": int(mask.sum()), **{oc: int(inc.loc[mask, oc].sum()) for oc in outcome_categories}} for name, mask in groups if mask.sum() > 0]
     return pd.DataFrame(rows)
 
@@ -311,11 +347,11 @@ def condition_outcome_table(
     inc = inc[inc["nct_id"].isin(registered.index)].copy()
     for oc in outcome_categories:
         inc[oc] = inc["nct_id"].map(lambda nct, c=oc: c in registered[nct])
-    has = inc[f"has_{category}"]
+    has, outside = _focus_masks(inc, category)
     groups = [
         ("all", has),
-        ("only_this_category", has & (inc["n_intervention_categories"] == 1)),
-        ("with_any_other_category", has & (inc["n_intervention_categories"] > 1)),
+        ("only_this_category", has & (outside == 0)),
+        ("with_any_other_category", has & (outside > 0)),
         ("other_trials", ~has),
     ]
     rows = []
@@ -327,47 +363,23 @@ def condition_outcome_table(
     return pd.DataFrame(rows)
 
 
-# Therapy subtypes inside the Psychological & cognitive category. Descriptive only (never used to include or exclude);
-# matched on the name + description of the ACTIVE arms of a trial (comparator arms are skipped, like the classifier).
-# Subtypes overlap (a trial can be CBT and psychotherapy); trials matching none get "No named subtype".
-PSYCH_SUBTYPES = {
-    "CBT": r"(?i:cognitive[- ]+behavio|\bcbt\b|\bcbgt\b)",
-    "ACT": r"(?i:acceptance\s*(?:and|&)\s*commitment)|\bACT\b",  # the abbreviation is case-sensitive: not the word "act"
-    "Mindfulness-based (MBSR, MBCT)": r"(?i:mindful|\bmbsr\b|\bmbct\b)",
-    "Psychotherapy": r"(?i:psychotherap|psychodynamic|interpersonal\s+therapy|emdr|eye[- ]movement|problem[- ]solving\s+therapy|\bpst\b|dialectical|\bdbt\b)",
-    "Cognitive functional therapy": r"(?i:cognitive\s+functional|\bcft\b)",
-    "Motivational interviewing": r"(?i:motivational\s+interview)",
-    # "behavioral therapy" inside "cognitive behavioral therapy" is CBT, not this
-    "Behavioral activation / therapy": r"(?i:(?<!cognitive )(?<!cognitive-)(?<!cognitive-behavioral )behavio(?:u)?ral\s+(?:activation|therapy)|operant|emotional\s+regulation|\bpbre\b)",
-}
-NO_SUBTYPE = "No named subtype"
-
-
-def _active_arm_texts(details: object) -> str:
-    """name + description of the non-comparator arms in `raw_intervention_details` ('name [TYPE]: description || ...')."""
-    from .classify_intervention_categories import is_comparator_arm
-
-    control = load_yaml("intervention_categories.yaml").get("control_arm", {})
-    texts = []
-    for part in ("" if pd.isna(details) else str(details)).split(" || "):
-        name = part.split(" [")[0] if " [" in part else part.split(": ")[0]
-        if not is_comparator_arm(name.strip(), control.get("patterns", []), control.get("exclude_patterns", [])):
-            texts.append(part)
-    return " ".join(texts)
-
-
-def psychological_subtypes(studies: pd.DataFrame, category: str = "psychological_cognitive") -> pd.DataFrame:
-    """One row per included trial of `category`: an overlapping True/False flag per subtype in PSYCH_SUBTYPES,
-    `No named subtype` for trials matching none, and `n_intervention_categories`."""
+def psychological_subtypes(studies: pd.DataFrame) -> pd.DataFrame:
+    """One row per included trial carrying any of the five psychological categories: an overlapping True/False flag per
+    category (column = category label) and `n_other_categories` (intervention categories outside the psychological group)."""
     inc = included(studies)
-    inc = inc[inc[f"has_{category}"]]
-    patterns = {k: re.compile(v) for k, v in PSYCH_SUBTYPES.items()}
-    rows = []
-    for row in inc.itertuples():
-        text = _active_arm_texts(row.raw_intervention_details)
-        flags = {k: bool(p.search(text)) for k, p in patterns.items()}
-        rows.append({"nct_id": row.nct_id, **flags, NO_SUBTYPE: not any(flags.values()), "n_intervention_categories": row.n_intervention_categories})
-    return pd.DataFrame(rows)
+    labels = intervention_labels()
+    has, outside = _focus_masks(inc, PSYCH_GROUP)
+    inc, outside = inc[has], outside[has]
+    out = pd.DataFrame({"nct_id": inc["nct_id"].values})
+    for key in PSYCH_CATEGORIES:
+        out[labels[key]] = inc[f"has_{key}"].values
+    out["n_other_categories"] = outside.values
+    return out
+
+
+def psychological_subtype_labels() -> list[str]:
+    labels = intervention_labels()
+    return [labels[key] for key in PSYCH_CATEGORIES]
 
 
 def subtype_outcome_table(
@@ -378,21 +390,21 @@ def subtype_outcome_table(
     pure_only: bool = False,
     combined_only: bool = False,
 ) -> pd.DataFrame:
-    """Per subtype (PSYCH_SUBTYPES and "No named subtype"): trials, trials with a registered outcome, and how many register
-    at least one outcome of each type. Subtypes overlap (a trial can be CBT and psychotherapy).
-    `pure_only` keeps only trials whose sole intervention category is the psychological one (no other category);
-    `combined_only` keeps only trials that also carry at least one other category."""
+    """Per psychological category: trials, trials with a registered outcome, and how many have a first-listed outcome of
+    each type. Categories overlap (a trial can carry several).
+    `pure_only` keeps only trials with no intervention category outside the psychological group;
+    `combined_only` keeps only trials that also carry at least one category outside it."""
     sub = psychological_subtypes(studies)
     if pure_only:
-        sub = sub[sub["n_intervention_categories"] == 1]
+        sub = sub[sub["n_other_categories"] == 0]
     if combined_only:
-        sub = sub[sub["n_intervention_categories"] > 1]
+        sub = sub[sub["n_other_categories"] > 0]
     kept = outcomes[(outcomes["cohort_inclusion_status"] == "included") & ~outcomes["outcome_subcategory"].isin(CROSSTAB_DROP_SUBCATEGORIES)]
     registered = kept.groupby("nct_id")["outcome_category"].agg(set)
     with_outcomes = sub[sub["nct_id"].isin(registered.index)].copy()
     for oc in outcome_categories:
         with_outcomes[oc] = with_outcomes["nct_id"].map(lambda nct, c=oc: c in registered[nct])
-    groups = [(name, sub[name]) for name in [*PSYCH_SUBTYPES, NO_SUBTYPE]]
+    groups = [(name, sub[name]) for name in psychological_subtype_labels()]
     rows = []
     for name, mask in groups:
         ids = set(sub.loc[mask, "nct_id"])

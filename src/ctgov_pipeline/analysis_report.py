@@ -18,14 +18,14 @@ from .analysis_data import ANALYSIS_DIR, PERIOD_LABELS, PROCESSED_DIR, SHORT_LAB
 from .category_mapping_report import OUTCOME_ORDER
 
 RESULTS_SUMMARY_MD = ANALYSIS_DIR / "results_summary.md"
-FOCUS_CATEGORY = "psychological_cognitive"
+FOCUS_CATEGORY = ad.PSYCH_GROUP  # the five psychological categories combined
 FOCUS_OUTCOMES = ("pain_interference", "pain_recovery")
 MIN_GROUP = 10  # groups smaller than this are not interpreted
 
 SENSITIVITY_VERSIONS = [
     ("Full cohort", None),
     ("Behavioral arms only (no active non-behavioral arm)", "is_multimodal == False"),
-    ("Single intervention category only (purity check)", "n_intervention_categories == 1"),
+    ("Psychological categories only (no other intervention category)", "n_outside_psychological == 0"),
 ]
 
 
@@ -61,19 +61,21 @@ def _ci_cell(k: int, n: int) -> str:
 
 # --- section 1: Psychological & cognitive therapy ---------------------------------------------
 def _focus_section(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[str, str]) -> str:
-    name = labels.get(FOCUS_CATEGORY, FOCUS_CATEGORY)
+    name = ad.PSYCH_GROUP_LABEL
     interf, recov = FOCUS_OUTCOMES
 
     # the same category in three versions of the cross-tab (share of the category's trials)
     version_rows, shares = [], {}
     for title, query in SENSITIVITY_VERSIONS:
-        ct = ad.outcome_by_group(studies, outcomes, labels=labels, study_query=query)
+        ct = ad.outcome_by_group(
+            studies, outcomes, group="psychological_group_list", labels={ad.PSYCH_GROUP: name}, study_query=query
+        )
         if name not in ct.n_trials.index:
             continue
         pct = ct.trial_percent().loc[name]
         shares[title] = (pct.get(interf, 0.0), pct.get(recov, 0.0), int(ct.n_trials[name]))
         version_rows.append([title, shares[title][2], f"{pct.get(interf, 0):.0f}%", f"{pct.get(recov, 0):.0f}%"])
-    full, single = shares.get("Full cohort"), shares.get("Single intervention category only (purity check)")
+    full, single = shares.get("Full cohort"), shares.get("Psychological categories only (no other intervention category)")
     reversed_order = bool(full and single and full[0] > full[1] and single[0] < single[1])
 
     table = ad.companion_outcome_table(studies, outcomes, FOCUS_CATEGORY, FOCUS_OUTCOMES, min_n=MIN_GROUP).set_index("group")
@@ -97,11 +99,11 @@ def _focus_section(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[s
         "",
         _fig("fig06_intervention_x_outcome", "Intervention category x outcome category, full cohort"),
         "",
-        _fig("fig06_single_category", "Same, single-category trials only"),
+        _fig("fig06_single_category", "Same, trials with exactly one intervention category (per category)"),
         "",
         "### Alone or combined",
         "",
-        f"{n_total} trials carry the category, only {n_alone_all} ({_pct(n_alone_all, n_total)}) alone. Most common companions: "
+        f"{n_total} trials carry at least one of the five psychological categories; {n_alone_all} ({_pct(n_alone_all, n_total)}) carry no category outside them (alone). Most common companions: "
         + ", ".join(f"{SHORT_LABELS.get(k, k)} ({_pct(v, n_total)})" for k, v in top)
         + ".",
         "",
@@ -149,7 +151,7 @@ def _focus_section(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[s
 
 
 def _condition_part(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[str, str]) -> str:
-    name = labels.get(FOCUS_CATEGORY, FOCUS_CATEGORY)
+    name = ad.PSYCH_GROUP_LABEL
     interf, recov = FOCUS_OUTCOMES
     table = ad.condition_outcome_table(studies, outcomes, FOCUS_CATEGORY, (interf, recov, "mood"))
     by = table.set_index(["condition", "group"])
@@ -191,11 +193,12 @@ def _condition_part(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[
 
 
 def _subtype_part(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[str, str]) -> str:
-    name = labels.get(FOCUS_CATEGORY, FOCUS_CATEGORY)
     interf, recov = FOCUS_OUTCOMES
-    sub = ad.psychological_subtypes(studies, FOCUS_CATEGORY)
+    sub = ad.psychological_subtypes(studies)
+    names = ad.psychological_subtype_labels()
     n = len(sub)
-    n_pure = int((sub["n_intervention_categories"] == 1).sum())
+    n_pure = int((sub["n_other_categories"] == 0).sum())
+    n_multi = int((sub[names].sum(axis=1) > 1).sum())
     pure = ad.subtype_outcome_table(studies, outcomes, FOCUS_OUTCOMES, pure_only=True).set_index("subtype")
     comb = ad.subtype_outcome_table(studies, outcomes, FOCUS_OUTCOMES, combined_only=True).set_index("subtype")
     rows = []
@@ -207,26 +210,23 @@ def _subtype_part(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[st
         rows.append(
             [subtype, int(p["n"]), f"{_pct(p[interf], p['n'])} / {_pct(p[recov], p['n'])}", int(c["n"]), f"{_pct(c[interf], c['n'])} / {_pct(c[recov], c['n'])}", test]
         )
-    n_multi = int((sub[list(ad.PSYCH_SUBTYPES)].sum(axis=1) > 1).sum())
     out = [
-        f"### Therapy subtypes within {name}",
+        "### The five psychological categories",
         "",
-        f"Of {n} trials (active-arm text; a trial can name several, {n_multi} do): "
-        + ", ".join(f"{int(sub[k].sum())} {k}" for k in [*ad.PSYCH_SUBTYPES, ad.NO_SUBTYPE])
-        + f". {n_pure} trials are pure (no other category).",
+        f"Of {n} trials (a trial can carry several categories, {n_multi} do): "
+        + ", ".join(f"{int(sub[k].sum())} {k}" for k in names)
+        + f". {n_pure} trials are pure (no category outside the psychological group).",
         "",
-        _fig("fig17_psychological_subtypes", f"{name}: therapy subtypes, alone or combined"),
+        _fig("fig17_psychological_subtypes", "Psychological categories, alone or combined with other categories"),
         "",
-        _fig("fig18_psychological_subtypes_pure", f"{name}: therapy subtypes, pure trials only"),
+        _fig("fig18_psychological_subtypes_pure", "Psychological categories, pure trials only"),
         "",
-        _table(["Subtype", "Pure n", "Pure: interf. / recov.", "Combined n", "Combined: interf. / recov.", "Recovery, pure vs combined"], rows),
+        _table(["Category", "Pure n", "Pure: interf. / recov.", "Combined n", "Combined: interf. / recov.", "Recovery, pure vs combined"], rows),
     ]
-    net = ", ".join(
-        f"{k} {int(pure.loc[k, recov] - pure.loc[k, interf]):+d}" for k in pure.index if pure.loc[k, "n"]
-    )
+    net = ", ".join(f"{k} {int(pure.loc[k, recov] - pure.loc[k, interf]):+d}" for k in pure.index if pure.loc[k, "n"])
     out += [
         "",
-        "Net by subtype among pure trials (trials whose first-listed outcome is recovery minus those whose first outcome is interference; subtypes overlap, so these do not add up): " + net + ".",
+        "Net by category among pure trials (trials whose first-listed outcome is recovery minus those whose first outcome is interference; categories overlap, so these do not add up): " + net + ".",
     ]
     return "\n".join(out)
 

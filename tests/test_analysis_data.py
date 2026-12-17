@@ -8,7 +8,10 @@ import pandas as pd
 
 from ctgov_pipeline.analysis_data import (
     add_derived_columns,
+    PSYCH_GROUP,
     first_listed_outcomes,
+    intervention_labels,
+    psychological_subtype_labels,
     cohort_summary_table,
     companion_outcome_table,
     companions,
@@ -28,7 +31,7 @@ def _tables() -> tuple[pd.DataFrame, pd.DataFrame]:
         "raw_study_first_post_date": "2020-05-01", "exclusion_detail": None, "exclusion_reason": None,
     }
     rows = [
-        {**base, "nct_id": "N1", "cohort_inclusion_status": "included", "intervention_categories": "psychological_cognitive | physical_rehabilitation",
+        {**base, "nct_id": "N1", "cohort_inclusion_status": "included", "intervention_categories": "cognitive_behavioral_skills | physical_rehabilitation",
          "is_multimodal": False, "eligible_back_pain": True},
         {**base, "nct_id": "N2", "cohort_inclusion_status": "included", "intervention_categories": "physical_rehabilitation",
          "is_multimodal": True, "eligible_migraine": True},
@@ -70,7 +73,7 @@ class AnalysisDataTests(unittest.TestCase):
         ct = outcome_by_group(studies, outcomes)
         # N1 (two categories) feeds both groups; N2 only physical_rehabilitation; not_an_outcome_measure and excluded N4 dropped.
         self.assertEqual(ct.rows.loc["physical_rehabilitation", "pain_recovery"], 2)
-        self.assertEqual(ct.rows.loc["psychological_cognitive", "pain_interference"], 1)
+        self.assertEqual(ct.rows.loc["cognitive_behavioral_skills", "pain_interference"], 1)
         self.assertEqual(ct.n_rows_total, 3)
         self.assertNotIn("other", ct.rows.columns)
         self.assertEqual(ct.trial_percent().loc["physical_rehabilitation", "pain_recovery"], 100.0)
@@ -102,16 +105,16 @@ class AnalysisDataTests(unittest.TestCase):
         studies, outcomes = _tables()
         counts = cooccurrence(studies)
         self.assertEqual(counts.loc["physical_rehabilitation", "physical_rehabilitation"], 2)  # excluded N4 not counted
-        self.assertEqual(counts.loc["physical_rehabilitation", "psychological_cognitive"], 1)
-        self.assertEqual(counts.loc["psychological_cognitive", "physical_rehabilitation"], 1)
+        self.assertEqual(counts.loc["physical_rehabilitation", "cognitive_behavioral_skills"], 1)
+        self.assertEqual(counts.loc["cognitive_behavioral_skills", "physical_rehabilitation"], 1)
         n_total, comp = companions(studies, "physical_rehabilitation")
         self.assertEqual(n_total, 2)
         self.assertEqual(comp["(none: only this category)"], 1)  # N2 alone
-        self.assertEqual(comp["psychological_cognitive"], 1)
+        self.assertEqual(comp["cognitive_behavioral_skills"], 1)
 
     def test_companion_outcome_table(self) -> None:
         studies, outcomes = _tables()
-        table = companion_outcome_table(studies, outcomes, "psychological_cognitive", min_n=1).set_index("group")
+        table = companion_outcome_table(studies, outcomes, "cognitive_behavioral_skills", min_n=1).set_index("group")
         self.assertNotIn("only_this_category", table.index)  # the only psychological trial also has physical rehab
         self.assertEqual(table.loc["with_any_other_category", "n"], 1)
         self.assertEqual(table.loc["with_any_other_category", "pain_interference"], 1)
@@ -125,53 +128,60 @@ class AnalysisDataTests(unittest.TestCase):
 
     def test_condition_outcome_table(self) -> None:
         studies, outcomes = _tables()
-        table = condition_outcome_table(studies, outcomes, "psychological_cognitive").set_index(["condition", "group"])
+        table = condition_outcome_table(studies, outcomes, "cognitive_behavioral_skills").set_index(["condition", "group"])
         self.assertEqual(table.loc[("Back pain", "with_any_other_category"), "n"], 1)  # N1: psychological + physical rehab
         self.assertEqual(table.loc[("Back pain", "with_any_other_category"), "pain_interference"], 1)
         self.assertEqual(table.loc[("Back pain", "only_this_category"), "n"], 0)
         self.assertEqual(table.loc[("Migraine", "other_trials"), "n"], 1)  # N2
         self.assertEqual(table.loc[("Migraine", "other_trials"), "pain_recovery"], 1)
 
-    def test_psychological_subtypes(self) -> None:
-        details = {
-            "A": "Cognitive-behavioral therapy [BEHAVIORAL]: weekly sessions",
-            "B": "ACT group [BEHAVIORAL]: acceptance work || Waitlist control [OTHER]: CBT after the study",  # CBT only in a control arm
-            "C": "Mindfulness-Based Stress Reduction [BEHAVIORAL]: 8 weeks",
-            "D": "Pain education [BEHAVIORAL]: we act on beliefs; psychotherapy sessions",  # the word "act" is not ACT
+    def test_psychological_group_alone_and_combined(self) -> None:
+        # two psychological categories together are still "alone"; a category outside the group makes a trial "combined"
+        base = {
+            "eligible_back_pain": True, "eligible_fibromyalgia": False, "eligible_migraine": False, "eligible_headache": False,
+            "raw_study_first_post_date": "2020-05-01", "exclusion_detail": None, "exclusion_reason": None,
+            "cohort_inclusion_status": "included", "is_multimodal": False,
         }
-        studies = pd.DataFrame(
-            {
-                "nct_id": list(details),
-                "cohort_inclusion_status": "included",
-                "has_psychological_cognitive": True,
-                "n_intervention_categories": [1, 2, 2, 1],
-                "raw_intervention_details": list(details.values()),
-            }
-        ).set_index("nct_id", drop=False)
-        result = psychological_subtypes(studies).set_index("nct_id")
-        self.assertEqual(result.loc["A", ["CBT", "ACT", "Mindfulness-based (MBSR, MBCT)"]].tolist(), [True, False, False])
-        self.assertTrue(result.loc["D", "Psychotherapy"])  # the word "act" is not ACT, but psychotherapy is named
-        self.assertFalse(result.loc["A", "Behavioral activation / therapy"])  # "cognitive-behavioral therapy" is CBT only
-        self.assertEqual(result.loc["B", ["CBT", "ACT", "Mindfulness-based (MBSR, MBCT)"]].tolist(), [False, True, False])
-        self.assertEqual(result.loc["C", ["CBT", "ACT", "Mindfulness-based (MBSR, MBCT)"]].tolist(), [False, False, True])
-        self.assertEqual(result.loc["D", ["CBT", "ACT", "Mindfulness-based (MBSR, MBCT)"]].tolist(), [False, False, False])
-        self.assertTrue(result.loc["D", "Psychotherapy"])
-        self.assertFalse(result.loc["D", "No named subtype"])
-
+        cats = {
+            "A": "cognitive_behavioral_skills",
+            "B": "acceptance_mindfulness | pain_reattribution_neural_retraining",
+            "C": "cognitive_behavioral_skills | physical_rehabilitation",
+            "D": "physical_rehabilitation",
+        }
+        studies = pd.DataFrame([{**base, "nct_id": k, "intervention_categories": v} for k, v in cats.items()])
         outcomes = pd.DataFrame(
             {
                 "nct_id": ["A", "B", "C", "D"],
                 "cohort_inclusion_status": "included",
-                "outcome_category": ["pain_recovery", "pain_interference", "pain_interference", "pain_recovery"],
+                "primary_outcome_index": 1,
+                "outcome_category": ["pain_recovery", "pain_recovery", "pain_interference", "pain_recovery"],
                 "outcome_subcategory": "x",
             }
         )
-        everything = subtype_outcome_table(studies, outcomes).set_index("subtype")
+        outcomes["outcome_id"] = range(len(outcomes))
+        studies = add_derived_columns(studies, outcomes)
+        self.assertEqual(studies.set_index("nct_id")["has_psychological_group"].tolist(), [True, True, True, False])
+        n_total, comp = companions(studies, PSYCH_GROUP)
+        self.assertEqual(n_total, 3)
+        self.assertEqual(comp["(none: only this category)"], 2)  # A and B
+        self.assertEqual(comp["physical_rehabilitation"], 1)
+        table = companion_outcome_table(studies, outcomes, PSYCH_GROUP, min_n=1).set_index("group")
+        self.assertEqual(table.loc["only_this_category", "n"], 2)
+        self.assertEqual(table.loc["with_any_other_category", "pain_interference"], 1)
+        cond = condition_outcome_table(studies, outcomes, PSYCH_GROUP).set_index(["condition", "group"])
+        self.assertEqual(cond.loc[("Back pain", "all"), "n"], 3)
+        self.assertEqual(cond.loc[("Back pain", "other_trials"), "n"], 1)
+
+        sub = psychological_subtypes(studies).set_index("nct_id")
+        labels = psychological_subtype_labels()
+        self.assertEqual(int(sub.loc["B", labels].astype(int).sum()), 2)  # categories overlap
+        self.assertEqual(sub["n_other_categories"].tolist(), [0, 0, 1])
         pure = subtype_outcome_table(studies, outcomes, pure_only=True).set_index("subtype")
-        self.assertEqual(everything.loc["CBT", "trials"], 1)
-        self.assertEqual(pure.loc["ACT", "trials"], 0)  # B also carries another category
-        self.assertEqual(pure.loc["Psychotherapy", "trials"], 1)  # D
-        self.assertEqual(pure.loc["Psychotherapy", "pain_recovery"], 1)
+        combined = subtype_outcome_table(studies, outcomes, combined_only=True).set_index("subtype")
+        cbt = intervention_labels()["cognitive_behavioral_skills"]
+        self.assertEqual(pure.loc[cbt, "trials"], 1)  # A
+        self.assertEqual(combined.loc[cbt, "trials"], 1)  # C
+        self.assertEqual(combined.loc[cbt, "pain_interference"], 1)
 
 
 if __name__ == "__main__":

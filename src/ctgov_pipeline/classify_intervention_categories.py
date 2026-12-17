@@ -56,10 +56,16 @@ def _is_behavioral_item(item: dict[str, Any]) -> bool:
 
 
 def _match_categories(text: str, category_defs: dict[str, Any]) -> list[str]:
-    return [
+    matched = [
         cat_id
         for cat_id, spec in category_defs.items()
         if _matches(text, spec.get("patterns", []))
+    ]
+    # `unless_matched`: a fallback category (e.g. unspecified psychotherapy) is dropped when a more specific one matched
+    return [
+        cat_id
+        for cat_id in matched
+        if not set(category_defs[cat_id].get("unless_matched", [])) & set(matched)
     ]
 
 

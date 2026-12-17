@@ -23,7 +23,6 @@ from .analysis_data import (
     condition_outcome_table,
     cooccurrence,
     included,
-    NO_SUBTYPE,
     intervention_keys_by_size,
     psychological_subtypes,
     subtype_outcome_table,
@@ -408,18 +407,18 @@ def plot_companions(
 
     def pretty_group(group: str) -> str:
         if group == "only_this_category":
-            return "Only this category"
+            return "Alone (no category outside the focus)"
         if group == "with_any_other_category":
             return "With any other category"
         return "With " + SHORT_LABELS.get(group, group)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 5.4), gridspec_kw={"width_ratios": [1, 1.25]})
     ordered = comp.iloc[::-1]
-    names = ["None (only this category)" if k.startswith("(none") else SHORT_LABELS.get(k, k) for k in ordered.index]
+    names = ["None (alone)" if k.startswith("(none") else SHORT_LABELS.get(k, k) for k in ordered.index]
     colors = ["#e0a458" if k.startswith("(none") else INCLUDED_COLOR for k in ordered.index]
     ax1.barh(names, ordered.values, color=colors)
     _bar_labels(ax1, ordered.values, n_total)
-    ax1.set_title(f"What else do {name} trials carry? (n={n_total} trials)\n(a trial can carry several; orange = this category alone)")
+    ax1.set_title(f"What else do {name} trials carry? (n={n_total} trials)\n(a trial can carry several; orange = alone, no category outside the focus)")
     ax1.set_xlabel("Trials")
     ax1.grid(axis="y", visible=False)
 
@@ -508,24 +507,24 @@ def plot_psych_subtypes(
     outcome_categories: tuple[str, ...] = ("pain_interference", "pain_recovery"),
     pure_only: bool = False,
 ) -> plt.Figure:
-    """How many Psychological & cognitive trials name each therapy subtype, and which outcomes each registers.
-    `pure_only`: only trials with no other intervention category."""
+    """How many psychological trials carry each of the five psychological categories, and which outcome each registers first.
+    `pure_only`: only trials with no intervention category outside the psychological group."""
     sub = psychological_subtypes(studies)
     if pure_only:
-        sub = sub[sub["n_intervention_categories"] == 1]
-    scope = "pure (no other intervention category)" if pure_only else "alone or combined"
+        sub = sub[sub["n_other_categories"] == 0]
+    scope = "psychological categories only" if pure_only else "alone or combined with other categories"
     table = subtype_outcome_table(studies, outcomes, outcome_categories, pure_only=pure_only).iloc[::-1].reset_index(drop=True)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 0.62 * len(table) + 2.4), gridspec_kw={"width_ratios": [1, 1.2]})
-    ax1.barh(table["subtype"], table["trials"], color=[INCLUDED_COLOR if t != NO_SUBTYPE else "#9aa5b1" for t in table["subtype"]])
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 0.9 * len(table) + 2.4), gridspec_kw={"width_ratios": [1, 1.2]})
+    ax1.barh(table["subtype"], table["trials"], color=INCLUDED_COLOR)
     _bar_labels(ax1, table["trials"].values, len(sub))
-    ax1.set_title(f"Therapy named in the active arms ({len(sub)} Psychological & cognitive trials, {scope})\n(a trial can name several)", fontsize=10)
+    ax1.set_title(f"Psychological categories ({len(sub)} trials, {scope})\n(a trial can carry several)", fontsize=10)
     ax1.set_xlabel("Trials")
     y = np.arange(len(table))
     height = 0.8 / len(outcome_categories)
     for i, oc in enumerate(outcome_categories):
         pos = y + (i - (len(outcome_categories) - 1) / 2) * height
         labelled = False
-        for faded in (False, True):  # subtypes under 10 trials: faded and hatched; empty ones: no bar
+        for faded in (False, True):  # categories under 10 trials: faded and hatched; empty ones: no bar
             mask = ((table["n"] > 0) & ((table["n"] < 10) == faded)).values
             if mask.any():
                 _pct_with_ci(ax2, pos[mask], table.loc[mask, oc].values, table.loc[mask, "n"].values, OUTCOME_COLORS[oc], height,
@@ -534,8 +533,8 @@ def plot_psych_subtypes(
     ax2.set_yticks(y)
     ax2.set_yticklabels([f"{t}  (n={n}{', unstable' if 0 < n < 10 else ''})" for t, n in zip(table["subtype"], table["n"])])
     ax2.set_xlim(0, 105)
-    ax2.set_xlabel("% of the subtype's trials (whiskers: 95% confidence interval)")
-    ax2.set_title(f"First-listed outcome by subtype, {scope}\n(subtypes overlap; faded, hatched: fewer than 10 trials)", fontsize=10)
+    ax2.set_xlabel("% of the category's trials (whiskers: 95% confidence interval)")
+    ax2.set_title(f"First-listed outcome by psychological category, {scope}\n(categories overlap; faded, hatched: fewer than 10 trials)", fontsize=10)
     ax2.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, fontsize=9)
     for ax in (ax1, ax2):
         ax.grid(axis="y", visible=False)

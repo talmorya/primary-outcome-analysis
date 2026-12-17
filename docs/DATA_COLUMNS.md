@@ -54,7 +54,7 @@ Manifest: `manifest.json` lists extraction run id and file paths.
 
 | Column | Description |
 |---|---|
-| `intervention_categories` | Pipe-separated taxonomy keys from **active** arms (e.g. `psychological_cognitive`, `education_self_management`) |
+| `intervention_categories` | Pipe-separated taxonomy keys from **active** arms (e.g. `cognitive_behavioral_skills`, `self_management`) |
 | `is_multimodal` | Active arm includes non-behavioral modality |
 | `control_arm_types` | Comparator types detected from arm names (placebo, usual care, …) |
 | `raw_intervention_names` | Pipe-separated intervention names |

@@ -17,19 +17,19 @@ class RevisedCohortTests(unittest.TestCase):
         cls.intervention_config = load_yaml("intervention_categories.yaml")
         cls.condition_config = load_yaml("condition_patterns_cohort.yaml")
 
-    def test_cbt_classified_as_psychological_cognitive(self) -> None:
+    def test_cbt_classified_as_cognitive_behavioral_skills(self) -> None:
         result = classify_intervention_categories(
             [{"type": "BEHAVIORAL", "name": "Cognitive Behavioral Therapy"}],
             self.intervention_config,
         )
-        self.assertIn("psychological_cognitive", result.intervention_categories)
+        self.assertIn("cognitive_behavioral_skills", result.intervention_categories)
 
     def test_amygdala_retraining_is_neuroplastic(self) -> None:
         result = classify_intervention_categories(
             [{"type": "BEHAVIORAL", "name": "Amygdala Retraining Program"}],
             self.intervention_config,
         )
-        self.assertIn("neuroplastic_recovery_therapy", result.intervention_categories)
+        self.assertIn("pain_reattribution_neural_retraining", result.intervention_categories)
 
     def test_ergonomics_maps_to_occupational_rtw(self) -> None:
         result = classify_intervention_categories(
@@ -38,19 +38,42 @@ class RevisedCohortTests(unittest.TestCase):
         )
         self.assertIn("occupational_ergonomics_rtw", result.intervention_categories)
 
-    def test_back_book_is_education(self) -> None:
+    def test_back_book_is_pain_reattribution(self) -> None:
         result = classify_intervention_categories(
             [{"type": "BEHAVIORAL", "name": "The Back Book"}],
             self.intervention_config,
         )
-        self.assertIn("education_self_management", result.intervention_categories)
+        self.assertIn("pain_reattribution_neural_retraining", result.intervention_categories)
 
-    def test_hyphenated_emdr_is_psychological(self) -> None:
+    def test_hyphenated_emdr_is_trauma_focused_psychotherapy(self) -> None:
         result = classify_intervention_categories(
             [{"type": "BEHAVIORAL", "name": "Eye-Movement-Desensitization-Reprocessing"}],
             self.intervention_config,
         )
-        self.assertIn("psychological_cognitive", result.intervention_categories)
+        self.assertIn("emotion_trauma_psychotherapy", result.intervention_categories)
+
+    def test_unspecified_psychotherapy_is_only_a_fallback(self) -> None:
+        plain = classify_intervention_categories([{"type": "BEHAVIORAL", "name": "Psychotherapy"}], self.intervention_config)
+        self.assertEqual(plain.intervention_categories, ["unspecified_psychotherapy"])
+        specific = classify_intervention_categories(
+            [{"type": "BEHAVIORAL", "name": "Psychodynamic psychotherapy"}], self.intervention_config
+        )
+        self.assertEqual(specific.intervention_categories, ["emotion_trauma_psychotherapy"])
+
+    def test_act_is_matched_as_capitalised_abbreviation_only(self) -> None:
+        word = classify_intervention_categories(
+            [{"type": "BEHAVIORAL", "name": "Group sessions", "description": "We act on beliefs about pain."}], self.intervention_config
+        )
+        self.assertNotIn("acceptance_mindfulness", word.intervention_categories)
+        abbreviation = classify_intervention_categories([{"type": "BEHAVIORAL", "name": "ACT group"}], self.intervention_config)
+        self.assertIn("acceptance_mindfulness", abbreviation.intervention_categories)
+
+    def test_mindfulness_and_pain_education_categories(self) -> None:
+        result = classify_intervention_categories(
+            [{"type": "BEHAVIORAL", "name": "MBSR"}, {"type": "BEHAVIORAL", "name": "Pain neuroscience education"}],
+            self.intervention_config,
+        )
+        self.assertEqual(result.intervention_categories, ["acceptance_mindfulness", "pain_reattribution_neural_retraining"])
 
     def test_psychophysical_maps_to_experimental_category(self) -> None:
         result = classify_intervention_categories(
@@ -95,7 +118,7 @@ class RevisedCohortTests(unittest.TestCase):
             ],
             self.intervention_config,
         )
-        self.assertIn("psychological_cognitive", result.intervention_categories)
+        self.assertIn("cognitive_behavioral_skills", result.intervention_categories)
 
     def test_outcome_pain_intensity(self) -> None:
         cat = classify_outcome_category("Average pain intensity (NRS)", None, "8 weeks")
@@ -221,8 +244,8 @@ class RevisedCohortTests(unittest.TestCase):
         )
         self.assertTrue(result.has_control_arm)
         self.assertEqual(result.intervention_categories, ["other_behavioral_treatment"])
-        self.assertNotIn("psychological_cognitive", result.intervention_categories)
-        self.assertNotIn("education_self_management", result.intervention_categories)
+        self.assertNotIn("cognitive_behavioral_skills", result.intervention_categories)
+        self.assertNotIn("self_management", result.intervention_categories)
 
     def test_cbt_on_other_arm_type(self) -> None:
         result = classify_intervention_categories(
@@ -236,7 +259,7 @@ class RevisedCohortTests(unittest.TestCase):
             ],
             self.intervention_config,
         )
-        self.assertIn("psychological_cognitive", result.intervention_categories)
+        self.assertIn("cognitive_behavioral_skills", result.intervention_categories)
         self.assertTrue(result.is_multimodal)
 
     def test_dedupe_records_by_nct_id_keeps_first(self) -> None:

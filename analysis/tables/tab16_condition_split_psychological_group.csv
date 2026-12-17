@@ -1,0 +1,17 @@
+condition,group,n,pain_interference,pain_recovery,mood,pain_interference_pct,pain_recovery_pct,mood_pct
+Back pain,all,174,68,69,9,39.0,40.0,5.0
+Back pain,only_this_category,39,11,20,4,28.0,51.0,10.0
+Back pain,with_any_other_category,135,57,49,5,42.0,36.0,4.0
+Back pain,other_trials,244,75,93,7,31.0,38.0,3.0
+Fibromyalgia,all,94,38,26,10,40.0,28.0,11.0
+Fibromyalgia,only_this_category,28,8,12,2,29.0,43.0,7.0
+Fibromyalgia,with_any_other_category,66,30,14,8,45.0,21.0,12.0
+Fibromyalgia,other_trials,112,32,32,12,29.0,29.0,11.0
+Migraine,all,57,11,27,4,19.0,47.0,7.0
+Migraine,only_this_category,16,3,4,2,19.0,25.0,12.0
+Migraine,with_any_other_category,41,8,23,2,20.0,56.0,5.0
+Migraine,other_trials,80,18,34,1,22.0,42.0,1.0
+Headache (other types),all,51,13,27,3,25.0,53.0,6.0
+Headache (other types),only_this_category,12,4,4,2,33.0,33.0,17.0
+Headache (other types),with_any_other_category,39,9,23,1,23.0,59.0,3.0
+Headache (other types),other_trials,49,4,28,2,8.0,57.0,4.0

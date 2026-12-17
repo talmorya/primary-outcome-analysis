@@ -65,7 +65,7 @@ class InterventionCategoryValidationTests(unittest.TestCase):
             ],
             self.config,
         )
-        self.assertIn("psychological_cognitive", result.intervention_categories)
+        self.assertIn("cognitive_behavioral_skills", result.intervention_categories)
         self.assertFalse(result.has_control_arm)
 
     def test_stimulus_control_therapy_not_comparator(self) -> None:

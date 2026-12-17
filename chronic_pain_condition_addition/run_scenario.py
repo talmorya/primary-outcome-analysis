@@ -122,7 +122,7 @@ def write_comparison() -> Path:
 
     studies, outcomes = ad.load_tables()
     main_ids = set(pd.read_csv(PROJECT / "data" / "processed" / "studies.csv").query("cohort_inclusion_status == 'included'")["nct_id"])
-    focus, interf, recov = "psychological_cognitive", "pain_interference", "pain_recovery"
+    focus, interf, recov = ad.PSYCH_GROUP, "pain_interference", "pain_recovery"
     main_t, added_t, all_t = (
         "Main cohort trials (the original four conditions)",
         "Trials added by the chronic-pain condition",
@@ -160,8 +160,6 @@ def write_comparison() -> Path:
     }
     sub_rows = []
     for name in sub[(main_t, "pure_only")].index:
-        if name == ad.NO_SUBTYPE:
-            continue
         sub_rows.append(
             [name]
             + [short(sub[k].loc[name, interf], sub[k].loc[name, recov], sub[k].loc[name, "n"]) for k in (
@@ -175,47 +173,16 @@ def write_comparison() -> Path:
     (nm, im, rm), (na, ia, ra) = row(main_t, "only_this_category"), row(added_t, "only_this_category")
     (_, imc, rmc), (_, iac, rac) = row(main_t, "with_any_other_category"), row(added_t, "with_any_other_category")
 
-    def order(i, r) -> str:
-        return "more often than" if i > r + 2 else "less often than" if i < r - 2 else "about as often as"
-
-    def pure_trials(title, name):
-        return int(sub[(title, "pure_only")].loc[name, "n"])
-
-    # interference versus other behavioral trials of the same condition (extended cohort, conditions with >= 10 trials in both groups)
-    cond = ad.condition_outcome_table(studies, outcomes, focus, (interf, recov)).set_index(["condition", "group"])
-    cond_rows = [
-        (c, pct(cond.loc[(c, "all"), interf], cond.loc[(c, "all"), "n"]), pct(cond.loc[(c, "other_trials"), interf], cond.loc[(c, "other_trials"), "n"]))
-        for c in dict.fromkeys(cond.index.get_level_values("condition"))
-        if cond.loc[(c, "all"), "n"] >= 10 and cond.loc[(c, "other_trials"), "n"] >= 10
-    ]
-    n_higher = sum(1 for _, i, o in cond_rows if i > o)
-
-    def pure_row(title, name):
-        r = sub[(title, "pure_only")].loc[name]
-        return int(r["n"]), pct(r[interf], r["n"]), pct(r[recov], r["n"])
-
-    n_act, i_act, r_act = pure_row(added_t, "ACT")
-    combined_holds = imc >= rmc and iac >= rac
     summary = (
-        f"In the main cohort, Psychological & cognitive trials used alone register recovery {order(rm, im)} interference ({rm:.0f}% vs {im:.0f}%, n={nm}) "
-        f"and recovery is lower when they are combined ({rmc:.0f}%). Among the trials added by the chronic-pain condition, those used alone register "
-        f"interference {order(ia, ra)} recovery ({ia:.0f}% vs {ra:.0f}%, n={na}) and combining makes little difference to recovery "
-        f"({ra:.0f}% alone vs {rac:.0f}% combined), so the alone-versus-combined recovery difference does not reproduce (extended cohort: p = {tests[all_t][1]:.2f}). "
-        f"The therapy mix differs too: psychotherapy-type trials, which contribute much of the recovery tilt of the main cohort's pure trials, are rare among the added "
-        f"pure trials ({pure_trials(added_t, 'Psychotherapy')} vs {pure_trials(main_t, 'Psychotherapy')}), which are mostly CBT ({pure_trials(added_t, 'CBT')}) and ACT "
-        f"({n_act}; interference {i_act:.0f}% vs recovery {r_act:.0f}% as first-listed outcome). "
-        + (
-            f"What does reproduce is the interference orientation when the category is combined with others "
-            f"({imc:.0f}% vs {rmc:.0f}% in the main cohort, {iac:.0f}% vs {rac:.0f}% among the added trials)"
-            if combined_holds
-            else "The orientation of combined trials also differs between the two sets"
-        )
-        + f", and the category registers interference more often than other behavioral trials of the same condition in {n_higher} of {len(cond_rows)} conditions. "
-        f"So the interference orientation of cognitive therapies holds with chronic pain included, whereas the tilt toward recovery when used alone "
-        f"belongs to the original four conditions rather than to the generic chronic-pain trials."
+        f"Main cohort: trials with a psychological category used alone (no category outside the five) have a first-listed outcome of recovery in {rm:.0f}% "
+        f"and interference in {im:.0f}% (n={nm}); combined with other categories {rmc:.0f}% and {imc:.0f}%. "
+        f"Trials added by the chronic-pain condition: alone {ra:.0f}% recovery and {ia:.0f}% interference (n={na}); combined {rac:.0f}% and {iac:.0f}%. "
+        f"Alone-versus-combined difference in recovery (Fisher exact, exploratory): p = {tests[main_t][1]:.2f} in the main cohort, p = {tests[added_t][1]:.2f} "
+        f"among the added trials, p = {tests[all_t][1]:.2f} in the extended cohort. "
+        f"In the extended cohort the psychological trials register interference more often than other behavioral trials of the same condition in {n_higher} of {len(cond_rows)} conditions."
     )
     lines = [
-        "# Psychological & cognitive therapy: main cohort versus the trials added by 'chronic pain'",
+        "# Psychological & cognitive therapies (5 categories): main cohort versus the trials added by 'chronic pain'",
         "",
         "Auto-generated by `run_scenario.py`. Share of the group's trials (with a registered primary outcome) whose first-listed primary outcome is of the type; 95% Wilson interval in brackets.",
         "",
@@ -235,11 +202,11 @@ def write_comparison() -> Path:
         "|---|---|---|",
     ] + [f"| {title} | p = {p_i:.3f} | p = {p_r:.3f} |" for title, (p_i, p_r) in tests.items()] + [
         "",
-        "## Therapy subtypes",
+        "## Psychological categories",
         "",
-        "Each cell: trials, then % whose first-listed outcome is interference / % whose first-listed outcome is recovery. Subtypes overlap; small groups (under 10) are unstable.",
+        "Each cell: trials, then % whose first-listed outcome is interference / % whose first-listed outcome is recovery. Categories overlap; small groups (under 10) are unstable.",
         "",
-        "| Subtype | Main, pure | Added, pure | Main, combined | Added, combined |",
+        "| Category | Main, pure | Added, pure | Main, combined | Added, combined |",
         "|---|---|---|---|---|",
     ] + [f"| {' | '.join(r)} |" for r in sub_rows]
     path = HERE / "analysis" / "comparison_with_main.md"

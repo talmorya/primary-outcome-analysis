@@ -39,6 +39,8 @@ Latest extraction run: `full_20261109_104453`. Rules version: `conditions_field_
 
 8. **Analysis unit = first-listed primary outcome.** `analysis_data.load_tables()` keeps only `primary_outcome_index == 1` per trial (`FIRST_LISTED_ONLY`), so each trial counts once and shares are not inflated by multi-outcome trials. `primary_outcomes.csv` still holds every registered outcome and `studies.n_primary_outcomes` the registered count; the notebook, figures and `results_summary.md` use the first-listed outcome only
 
+9. **Intervention taxonomy v3.0.0:** psychological therapies are five categories (`cognitive_behavioral_skills`, `acceptance_mindfulness`, `emotion_trauma_psychotherapy`, `pain_reattribution_neural_retraining` incl. pain education/PNE/psychoeducation, `unspecified_psychotherapy` = psychotherapy only when no other of the four matched, via `unless_matched`); `education_self_management` became `self_management` (habits/lifestyle). The analysis focus section (6b-6d, results summary section 1) treats the five as one group, `psychological_group` ("alone" = no category outside the five). `chronic_pain_condition_addition/` outputs predate v3 until `run_scenario.py --skip-fetch` is re-run
+
 ---
 
 ## Key paths
