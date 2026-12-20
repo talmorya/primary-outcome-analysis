@@ -24,6 +24,8 @@ from .analysis_data import (
     PSYCH_CATEGORIES,
     cooccurrence,
     interventions_by_year,
+    MULTIPLE_COUNTRIES,
+    back_pain_three_groups_by_year_and_country,
     three_groups_by_year_and_condition,
     intervention_labels,
     outcome_buckets_by_category,
@@ -651,5 +653,43 @@ def plot_three_groups_by_condition(studies: pd.DataFrame, *, first_year: int = 2
     ax.set_title(f"Trials with physical rehabilitation, psychological & cognitive therapies or mind-body & integrative practice,\n"
                  f"by condition and first-post year, {first_year}-{last_year} (a trial listing several conditions counts in each)", fontsize=11)
     ax.legend(frameon=False, loc="upper left", fontsize=9)
+    fig.tight_layout()
+    return fig
+
+
+def plot_back_pain_three_groups_by_country(studies: pd.DataFrame, *, first_year: int = 2020, last_year: int = 2026) -> plt.Figure:
+    """Stacked counts per first-post year of back pain trials with physical rehabilitation, a psychological category or
+    mind-body & integrative practice, by country (countries with at least 10 trials) or region of the rest; the incomplete last
+    year is drawn lighter."""
+    table = back_pain_three_groups_by_year_and_country(studies, first_year, last_year)
+    years = list(table.index)
+    latest = pd.to_datetime(included(studies)["raw_study_first_post_date"], errors="coerce").max()
+    partial = pd.notna(latest) and latest.year == last_year
+    rest = [c for c in table.columns if c.startswith("Rest of")]
+    named = [c for c in table.columns if c not in rest and c != MULTIPLE_COUNTRIES]
+    colors = dict(zip(named, sns.color_palette("tab10", len(named))))
+    colors.update(dict(zip(rest, sns.color_palette("pastel", len(rest)))))
+    colors[MULTIPLE_COUNTRIES] = "#b0b0b0"
+    fig, ax = plt.subplots(figsize=(11, 6.4))
+    bottom = np.zeros(len(years))
+    for c in table.columns:
+        bars = ax.bar(years, table[c].values, bottom=bottom, color=colors[c], label=c, width=0.7, edgecolor="white", linewidth=0.6)
+        if partial:
+            bars[-1].set_alpha(0.55)
+            bars[-1].set_hatch("//")
+        for yr, v, b in zip(years, table[c].values, bottom):
+            if v >= 6:
+                ax.text(yr, b + v / 2, str(v), ha="center", va="center", fontsize=8.5, color="white" if c in named else "#333333")
+        bottom += table[c].values
+    for yr, total in zip(years, bottom):
+        ax.text(yr, total + 1, str(int(total)), ha="center", va="bottom", fontsize=10, fontweight="bold")
+    ax.set_xticks(years)
+    ax.set_xticklabels([str(y) if not (partial and y == last_year) else f"{y}\n(until {latest:%d %b})" for y in years])
+    ax.set_ylabel("Back pain trials")
+    ax.set_title("Back pain trials with physical rehabilitation, psychological & cognitive therapies or mind-body & integrative practice\n"
+                 f"by country (at least 10 trials) or region, first-post year {first_year}-{last_year}", fontsize=11)
+    handles, labels = ax.get_legend_handles_labels()
+    ax.legend(handles[::-1], labels[::-1], frameon=False, loc="upper left", fontsize=9)
+    ax.set_ylim(0, bottom.max() * 1.1)
     fig.tight_layout()
     return fig

@@ -8,6 +8,8 @@ import pandas as pd
 
 from ctgov_pipeline.analysis_data import (
     add_derived_columns,
+    back_pain_three_groups_by_year_and_country,
+    three_groups_by_year_and_condition,
     PSYCH_GROUP,
     first_listed_outcomes,
     intervention_labels,
@@ -134,6 +136,32 @@ class AnalysisDataTests(unittest.TestCase):
         self.assertEqual(table.loc[("Back pain", "only_this_category"), "n"], 0)
         self.assertEqual(table.loc[("Migraine", "other_trials"), "n"], 1)  # N2
         self.assertEqual(table.loc[("Migraine", "other_trials"), "pain_recovery"], 1)
+
+    def test_three_groups_by_year_condition_and_country(self) -> None:
+        base = {
+            "eligible_back_pain": True, "eligible_fibromyalgia": False, "eligible_migraine": False, "eligible_headache": False,
+            "raw_study_first_post_date": "2021-05-01", "exclusion_detail": None, "exclusion_reason": None,
+            "cohort_inclusion_status": "included", "is_multimodal": False,
+        }
+        rows = [{**base, "nct_id": f"U{i}", "intervention_categories": "physical_rehabilitation", "raw_countries": "United States"} for i in range(10)]
+        rows += [
+            {**base, "nct_id": "F", "intervention_categories": "mind_body_integrative", "raw_countries": "France"},
+            {**base, "nct_id": "M", "intervention_categories": "acceptance_mindfulness", "raw_countries": "Spain | Italy"},
+            {**base, "nct_id": "X", "intervention_categories": "self_management", "raw_countries": "France"},  # not one of the three groups
+            {**base, "nct_id": "E", "intervention_categories": "cognitive_behavioral_skills", "raw_countries": None, "eligible_back_pain": False,
+             "eligible_migraine": True},
+        ]
+        outcomes = pd.DataFrame({"nct_id": [r["nct_id"] for r in rows], "primary_outcome_index": 1, "outcome_category": "x", "outcome_subcategory": "x"})
+        studies = add_derived_columns(pd.DataFrame(rows), outcomes)
+        cond = three_groups_by_year_and_condition(studies, 2021, 2021)
+        self.assertEqual(cond.loc[2021, "All conditions"], 13)
+        self.assertEqual(cond.loc[2021, "Back pain"], 12)
+        self.assertEqual(cond.loc[2021, "Migraine"], 1)
+        country = back_pain_three_groups_by_year_and_country(studies, 2021, 2021)
+        self.assertEqual(country.loc[2021, "United States"], 10)
+        self.assertEqual(country.loc[2021, "Rest of Europe"], 1)  # France
+        self.assertEqual(country.loc[2021, "Multiple countries or not reported"], 1)  # Spain + Italy
+        self.assertEqual(int(country.loc[2021].sum()), 12)  # every back pain trial of the three groups counted once
 
     def test_psychological_group_alone_and_combined(self) -> None:
         # two psychological categories together are still "alone"; a category outside the group makes a trial "combined"

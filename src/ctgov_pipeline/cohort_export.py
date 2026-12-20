@@ -43,6 +43,7 @@ STUDY_TABLE_COLUMNS: list[str] = [
     "raw_intervention_details",
     "raw_overall_status",
     "raw_study_first_post_date",
+    "raw_countries",
     "raw_phases",
     "raw_primary_purpose",
     "raw_has_results",

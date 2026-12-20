@@ -1,6 +1,6 @@
 {
   "run_id": "cohort_conditions_field_v3",
-  "frozen_at_utc": "2026-12-20T14:28:38.910672+00:00",
+  "frozen_at_utc": "2026-12-20T14:41:57.896386+00:00",
   "source_extraction_run_id": "chronic_pain_addition_20261125_104716",
   "cohort_rules_version": "conditions_field_v3",
   "master_pool_studies": 1470,

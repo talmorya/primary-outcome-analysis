@@ -68,6 +68,7 @@ Not exported (redundant): `intervention_category_labels`, `intervention_classifi
 |---|---|
 | `raw_overall_status` | CT.gov overall status |
 | `raw_study_first_post_date` | First posted date (YYYY-MM-DD) |
+| `raw_countries` | Pipe-separated distinct countries of the registered study locations (CT.gov wording, e.g. `Turkey (Türkiye)`); empty when no location is registered |
 | `raw_phases` | Pipe-separated phases |
 | `raw_primary_purpose` | Design primary purpose |
 | `raw_has_results` | Whether results posted |

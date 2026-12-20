@@ -275,6 +275,24 @@ def _three_groups_part(studies: pd.DataFrame) -> str:
             "",
         ]
     out.append(_fig("fig21_three_groups_by_condition", "Physical rehabilitation, psychological and mind-body trials by condition and year"))
+    out += ["", _country_part(studies)]
+    return "\n".join(out)
+
+
+def _country_part(studies: pd.DataFrame) -> str:
+    table = ad.back_pain_three_groups_by_year_and_country(studies)
+    years = list(table.index)
+    out = ["#### Back pain trials of the three groups by country", ""]
+    if len(years) > 2:
+        before, after = years[-3], years[-2]  # last complete years
+        rises = (table.loc[after] - table.loc[before]).sort_values(ascending=False)
+        out += [
+            f"Back pain trials with physical rehabilitation, a psychological category or mind-body & integrative practice: "
+            f"{int(table.loc[before].sum())} in {before} to {int(table.loc[after].sum())} in {after}. Largest rises by location: "
+            + ", ".join(f"{k} ({int(table.loc[before, k])} to {int(table.loc[after, k])})" for k in rises.index[:3]) + ".",
+            "",
+        ]
+    out.append(_fig("fig22_back_pain_three_groups_by_country", "Back pain trials of the three groups by country and year"))
     return "\n".join(out)
 
 

@@ -1,6 +1,6 @@
 {
   "run_id": "cohort_conditions_field_v3",
-  "frozen_at_utc": "2026-12-17T09:54:40.916168+00:00",
+  "frozen_at_utc": "2026-12-20T14:36:35.648585+00:00",
   "source_extraction_run_id": "full_20261109_104453",
   "cohort_rules_version": "conditions_field_v3",
   "master_pool_studies": 936,

@@ -1,0 +1,10 @@
+# Display names and regions for the country plot of the analysis (descriptive only; never used to include/exclude).
+# Countries are named as CT.gov spells them (studies.csv `raw_countries`); unlisted countries fall under "Other regions".
+display_names:
+  "Turkey (Türkiye)": Turkey
+
+regions:
+  Europe: [Austria, Belgium, Bosnia and Herzegovina, Croatia, Cyprus, Czechia, Denmark, Finland, France, Germany, Greece, Hungary, Ireland, Italy, Netherlands, Norway, Poland, Portugal, Spain, Sweden, Switzerland, United Kingdom, Serbia, Slovenia, Slovakia, Romania, Bulgaria, Lithuania, Latvia, Estonia, Iceland, Luxembourg, Malta, Belarus, Ukraine, Russia]
+  Asia-Pacific: [Australia, China, Hong Kong, India, Indonesia, Japan, Malaysia, New Zealand, Pakistan, Singapore, South Korea, Taiwan, Thailand, Vietnam, Bangladesh, Philippines, Nepal, Sri Lanka, Kazakhstan]
+  Middle East & Africa: [Egypt, Iran, Iraq, Israel, Jordan, Lebanon, Nigeria, Palestinian Territories, Saudi Arabia, Tunisia, Turkey (Türkiye), Kuwait, Qatar, United Arab Emirates, Morocco, South Africa, Kenya, Ghana, Uganda, Ethiopia]
+  Americas: [Argentina, Brazil, Canada, Chile, Colombia, Jamaica, Mexico, Peru, United States, Ecuador, Uruguay, Venezuela, Puerto Rico]

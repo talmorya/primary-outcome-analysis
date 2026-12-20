@@ -85,6 +85,8 @@ def _parse_record(
     design_mod = ps.get("designModule", {})
     arms_mod = ps.get("armsInterventionsModule", {})
     outcomes_mod = ps.get("outcomesModule", {})
+    locations = ps.get("contactsLocationsModule", {}).get("locations", []) or []
+    countries = list(dict.fromkeys(loc["country"].strip() for loc in locations if loc.get("country")))
 
     nct_id = id_mod.get("nctId")
     conditions = conditions_mod.get("conditions", []) or []
@@ -158,6 +160,7 @@ def _parse_record(
             "raw_intervention_details": interventions_text(interventions),
             "raw_overall_status": status_mod.get("overallStatus"),
             "raw_study_first_post_date": status_mod.get("studyFirstPostDateStruct", {}).get("date"),
+            "raw_countries": _join(countries),
             "raw_phases": _join(design_mod.get("phases", [])),
             "raw_primary_purpose": design_mod.get("designInfo", {}).get("primaryPurpose"),
             "raw_has_results": record.get("hasResults"),

@@ -281,18 +281,59 @@ def interventions_by_year(studies: pd.DataFrame, first_year: int = 2020, last_ye
     return table.reindex(range(first_year, last_year + 1)).fillna(0).astype(int)
 
 
+def _three_group_trials(studies: pd.DataFrame, first_year: int, last_year: int) -> pd.DataFrame:
+    """Included trials first posted in the window that carry physical rehabilitation, a psychological category or mind-body &
+    integrative practice."""
+    inc = included(studies)
+    inc = inc[inc["first_post_year"].between(first_year, last_year)]
+    keys = {"physical_rehabilitation", "mind_body_integrative", *PSYCH_CATEGORIES}
+    return inc[inc["intervention_list"].apply(lambda cats: bool(keys & set(cats)))]
+
+
 def three_groups_by_year_and_condition(studies: pd.DataFrame, first_year: int = 2020, last_year: int = 2026) -> pd.DataFrame:
     """Per first-post year: included trials carrying at least one of physical rehabilitation, the five psychological categories
     or mind-body & integrative practice (column "All conditions"), and the same count per registered condition (a trial
     listing several conditions counts in each)."""
-    inc = included(studies)
-    inc = inc[inc["first_post_year"].between(first_year, last_year)]
-    keys = {"physical_rehabilitation", "mind_body_integrative", *PSYCH_CATEGORIES}
-    inc = inc[inc["intervention_list"].apply(lambda cats: bool(keys & set(cats)))]
+    inc = _three_group_trials(studies, first_year, last_year)
     table = pd.DataFrame({"All conditions": inc.groupby("first_post_year").size()})
     for label in condition_labels(inc.columns).values():
         table[label] = inc[inc["condition_list"].apply(lambda conds, l=label: l in conds)].groupby("first_post_year").size()
     return table.reindex(range(first_year, last_year + 1)).fillna(0).astype(int)
+
+
+MULTIPLE_COUNTRIES = "Multiple countries or not reported"
+
+
+def back_pain_three_groups_by_year_and_country(
+    studies: pd.DataFrame, first_year: int = 2020, last_year: int = 2026, min_trials: int = 10
+) -> pd.DataFrame:
+    """Back pain trials of the three groups (see `three_groups_by_year_and_condition`) per first-post year and location.
+
+    A trial is placed where all its registered locations are (`raw_countries`); trials with locations in several countries or none
+    go to "Multiple countries or not reported". Countries with at least `min_trials` trials in the window get their own column,
+    the others are pooled into "Rest of <region>" (regions: `config/country_regions.yaml`). Every trial is counted once, so the
+    columns add up to the number of trials."""
+    config = load_yaml("country_regions.yaml")
+    names = config.get("display_names", {})
+    region_of = {country: region for region, countries in config["regions"].items() for country in countries}
+    inc = _three_group_trials(studies, first_year, last_year)
+    inc = inc[inc["eligible_back_pain"].astype(bool)]
+    countries = inc["raw_countries"].apply(_split)
+    single = countries.apply(lambda c: c[0] if len(c) == 1 else None)
+    named = single.value_counts()
+    named = list(named[named >= min_trials].index)
+
+    def place(country: str | None) -> str:
+        if country is None:
+            return MULTIPLE_COUNTRIES
+        if country in named:
+            return names.get(country, country)
+        return f"Rest of {region_of[country]}" if country in region_of else "Rest of other regions"
+
+    where = single.apply(place)
+    table = pd.crosstab(inc["first_post_year"], where).reindex(range(first_year, last_year + 1)).fillna(0).astype(int)
+    order = [names.get(c, c) for c in named] + [f"Rest of {r}" for r in config["regions"]] + ["Rest of other regions", MULTIPLE_COUNTRIES]
+    return table[[c for c in order if c in table.columns]]
 
 
 def intervention_keys_by_size(studies: pd.DataFrame) -> list[str]:
