@@ -257,6 +257,24 @@ def _by_year_part(studies: pd.DataFrame) -> str:
             "",
         ]
     out.append(_fig("fig20_interventions_by_year", "Trials per intervention category by first-post year"))
+    out += ["", _three_groups_part(studies)]
+    return "\n".join(out)
+
+
+def _three_groups_part(studies: pd.DataFrame) -> str:
+    table = ad.three_groups_by_year_and_condition(studies)
+    years = list(table.index)
+    conditions = [c for c in table.columns if c != "All conditions"]
+    out = ["#### Physical rehabilitation, psychological and mind-body trials by condition", ""]
+    if len(years) > 2:
+        before, after = years[-3], years[-2]  # last complete years
+        out += [
+            f"Trials carrying physical rehabilitation, a psychological category or mind-body & integrative practice: "
+            f"{int(table.loc[before, 'All conditions'])} in {before} to {int(table.loc[after, 'All conditions'])} in {after}. "
+            + "By condition: " + ", ".join(f"{c} {int(table.loc[before, c])} to {int(table.loc[after, c])}" for c in conditions) + ".",
+            "",
+        ]
+    out.append(_fig("fig21_three_groups_by_condition", "Physical rehabilitation, psychological and mind-body trials by condition and year"))
     return "\n".join(out)
 
 

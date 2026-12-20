@@ -281,6 +281,20 @@ def interventions_by_year(studies: pd.DataFrame, first_year: int = 2020, last_ye
     return table.reindex(range(first_year, last_year + 1)).fillna(0).astype(int)
 
 
+def three_groups_by_year_and_condition(studies: pd.DataFrame, first_year: int = 2020, last_year: int = 2026) -> pd.DataFrame:
+    """Per first-post year: included trials carrying at least one of physical rehabilitation, the five psychological categories
+    or mind-body & integrative practice (column "All conditions"), and the same count per registered condition (a trial
+    listing several conditions counts in each)."""
+    inc = included(studies)
+    inc = inc[inc["first_post_year"].between(first_year, last_year)]
+    keys = {"physical_rehabilitation", "mind_body_integrative", *PSYCH_CATEGORIES}
+    inc = inc[inc["intervention_list"].apply(lambda cats: bool(keys & set(cats)))]
+    table = pd.DataFrame({"All conditions": inc.groupby("first_post_year").size()})
+    for label in condition_labels(inc.columns).values():
+        table[label] = inc[inc["condition_list"].apply(lambda conds, l=label: l in conds)].groupby("first_post_year").size()
+    return table.reindex(range(first_year, last_year + 1)).fillna(0).astype(int)
+
+
 def intervention_keys_by_size(studies: pd.DataFrame) -> list[str]:
     """Intervention category keys present among included trials, most frequent first."""
     inc = included(studies)

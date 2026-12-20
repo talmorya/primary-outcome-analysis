@@ -24,6 +24,7 @@ from .analysis_data import (
     PSYCH_CATEGORIES,
     cooccurrence,
     interventions_by_year,
+    three_groups_by_year_and_condition,
     intervention_labels,
     outcome_buckets_by_category,
     included,
@@ -620,5 +621,35 @@ def plot_interventions_by_year(studies: pd.DataFrame, *, first_year: int = 2020,
     ax.set_title(f"Trials per intervention category by first-post year, {first_year}-{last_year}\n"
                  "(a trial counts once in each category it carries; the five psychological categories united)", fontsize=11)
     ax.legend(frameon=False, loc="upper left", fontsize=9, ncol=2)
+    fig.tight_layout()
+    return fig
+
+
+def plot_three_groups_by_condition(studies: pd.DataFrame, *, first_year: int = 2020, last_year: int = 2026) -> plt.Figure:
+    """Trials per first-post year carrying physical rehabilitation, a psychological category or mind-body & integrative practice
+    (any of them), one line per registered condition (a trial listing several conditions counts in each); last year dashed."""
+    table = three_groups_by_year_and_condition(studies, first_year, last_year)
+    conditions = [c for c in table.columns if c != "All conditions"]
+    palette = dict(zip(conditions, sns.color_palette("tab10", len(conditions))))
+    years = list(table.index)
+    latest = pd.to_datetime(included(studies)["raw_study_first_post_date"], errors="coerce").max()
+    partial = pd.notna(latest) and latest.year == last_year
+    end = len(years) - 1 if partial else len(years)
+    fig, ax = plt.subplots(figsize=(11, 6.2))
+    for c in conditions:
+        style = dict(color=palette[c], lw=2.2)
+        ax.plot(years[:end], table[c].values[:end], marker="o", ms=5.5, label=c, **style)
+        if partial:
+            ax.plot(years[end - 1 :], table[c].values[end - 1 :], ls="--", marker="o", ms=5.5, **style)
+        ax.annotate(str(table.loc[years[-1], c]), (years[-1], table.loc[years[-1], c]), textcoords="offset points", xytext=(7, 0),
+                    va="center", fontsize=8.5, color=palette[c])
+    ax.plot(years, table["All conditions"].values, color="#555555", lw=1.2, ls=":", label="All conditions (trials counted once)")
+    ax.set_xticks(years)
+    ax.set_xticklabels([str(y) if not (partial and y == last_year) else f"{y}\n(until {latest:%d %b})" for y in years])
+    ax.set_xlim(years[0] - 0.3, years[-1] + 0.6)
+    ax.set_ylabel("Trials")
+    ax.set_title(f"Trials with physical rehabilitation, psychological & cognitive therapies or mind-body & integrative practice,\n"
+                 f"by condition and first-post year, {first_year}-{last_year} (a trial listing several conditions counts in each)", fontsize=11)
+    ax.legend(frameon=False, loc="upper left", fontsize=9)
     fig.tight_layout()
     return fig

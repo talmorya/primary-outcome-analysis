@@ -150,6 +150,12 @@ Trials first posted per year: 2020 81, 2021 90, 2022 85, 2023 90, 2024 89, 2025 
 
 ![Trials per intervention category by first-post year](figures/fig20_interventions_by_year.png)
 
+#### Physical rehabilitation, psychological and mind-body trials by condition
+
+Trials carrying physical rehabilitation, a psychological category or mind-body & integrative practice: 65 in 2024 to 121 in 2025. By condition: Back pain 19 to 55, Fibromyalgia 11 to 21, Migraine 8 to 10, Headache (other types) 5 to 6, Chronic pain 31 to 47.
+
+![Physical rehabilitation, psychological and mind-body trials by condition and year](figures/fig21_three_groups_by_condition.png)
+
 ### Condition x outcome category
 
 Recovery / interference share of each condition's trials: Chronic pain 27% / 27%; Back pain 39% / 34%; Fibromyalgia 28% / 34%; Migraine 45% / 21%; Headache (other types) 55% / 17%.
