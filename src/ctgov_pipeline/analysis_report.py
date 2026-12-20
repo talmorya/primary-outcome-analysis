@@ -239,6 +239,27 @@ def _subtype_part(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[st
     return "\n".join(out)
 
 
+def _by_year_part(studies: pd.DataFrame) -> str:
+    table = ad.interventions_by_year(studies)
+    years = list(table.index)
+    complete = years[:-1]  # the last year is still running
+    groups = [c for c in table.columns if c != "trials"]
+    out = ["#### Trials per intervention category by year", ""]
+    steps = {y: int(table.loc[y, "trials"] - table.loc[y - 1, "trials"]) for y in complete[1:]}
+    if steps:
+        jump = max(steps, key=steps.get)
+        grew = sorted(groups, key=lambda g: table.loc[jump, g] - table.loc[jump - 1, g], reverse=True)[:3]
+        out += [
+            f"Trials first posted per year: {', '.join(f'{y} {int(table.loc[y, 'trials'])}' for y in years)} (last year incomplete). "
+            f"Largest year-on-year rise: {jump - 1} to {jump} (+{steps[jump]}), carried mostly by "
+            + ", ".join(f"{g} ({int(table.loc[jump - 1, g])} to {int(table.loc[jump, g])})" for g in grew)
+            + ".",
+            "",
+        ]
+    out.append(_fig("fig20_interventions_by_year", "Trials per intervention category by first-post year"))
+    return "\n".join(out)
+
+
 # --- section 2: overview of everything else --------------------------------------------------
 def _overview(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[str, str]) -> str:
     inc = included(studies)
@@ -334,7 +355,7 @@ def _overview(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[str, s
     share = counts.div(counts.sum(axis=1), axis=0) * 100
     first, last = PERIOD_LABELS[0], PERIOD_LABELS[-1]
     moves = [f"{_pretty(c)} {share.loc[first, c]:.0f}% to {share.loc[last, c]:.0f}%" for c in ("pain_recovery", "pain_interference", "feasibility_acceptability", "mechanistic") if c in share.columns]
-    out += ["### Over time", "", f"Share of outcomes, {first} to {last}: " + "; ".join(moves) + ".", "", _fig("fig08_outcomes_over_time", "Outcome categories over time"), "", _fig("fig09_interventions_over_time", "Intervention categories over time"), ""]
+    out += ["### Over time", "", f"Share of outcomes, {first} to {last}: " + "; ".join(moves) + ".", "", _fig("fig08_outcomes_over_time", "Outcome categories over time"), "", _fig("fig09_interventions_over_time", "Intervention categories over time"), "", _by_year_part(studies), ""]
 
     ct_cond = ad.outcome_by_group(studies, outcomes, group="condition_list")
     cp = ct_cond.trial_percent()

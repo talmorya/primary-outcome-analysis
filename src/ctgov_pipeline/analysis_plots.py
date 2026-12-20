@@ -23,6 +23,7 @@ from .analysis_data import (
     condition_outcome_table,
     PSYCH_CATEGORIES,
     cooccurrence,
+    interventions_by_year,
     intervention_labels,
     outcome_buckets_by_category,
     included,
@@ -584,4 +585,40 @@ def plot_outcome_buckets(studies: pd.DataFrame, outcomes: pd.DataFrame, *, min_n
     fig.legend(handles, names_, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("Outcome distribution by intervention category (first-listed primary outcome; faded, hatched: fewer than 10 trials)", fontsize=12)
     fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+    return fig
+
+
+def plot_interventions_by_year(studies: pd.DataFrame, *, first_year: int = 2020, last_year: int = 2026, highlight: str = "Physical rehabilitation") -> plt.Figure:
+    """Number of trials carrying each intervention category per first-post year (a trial counts once in every category it
+    carries, so categories overlap and lines do not add up to the number of trials). The five psychological categories are
+    united. `highlight` is drawn thick; the last (incomplete) year is dashed."""
+    table = interventions_by_year(studies, first_year, last_year)
+    groups = [c for c in table.columns if c != "trials"]
+    palette = dict(zip(groups, sns.color_palette("tab10", len(groups))))
+    palette[groups[0]] = "#2b6cb0"
+    palette[highlight] = "#d62728"
+    years = list(table.index)
+    latest = pd.to_datetime(included(studies)["raw_study_first_post_date"], errors="coerce").max()
+    partial = pd.notna(latest) and latest.year == last_year
+    fig, ax = plt.subplots(figsize=(11, 6.4))
+    for g in groups:
+        strong = g == highlight
+        style = dict(color=palette[g], lw=3.6 if strong else 1.8, alpha=1.0 if strong else 0.85, zorder=3 if strong else 2)
+        end = len(years) - 1 if partial else len(years)
+        ax.plot(years[:end], table[g].values[:end], marker="o", ms=7 if strong else 4.5, label=g, **style)
+        if partial:
+            ax.plot(years[end - 1 :], table[g].values[end - 1 :], ls="--", marker="o", ms=7 if strong else 4.5, **style)
+        for yr in years if strong else [years[-1]]:
+            ax.annotate(str(table.loc[yr, g]), (yr, table.loc[yr, g]), textcoords="offset points", xytext=(0, 8) if strong else (7, 0),
+                        ha="center" if strong else "left", va="bottom" if strong else "center", fontsize=9 if strong else 8,
+                        color=palette[g], fontweight="bold" if strong else None)
+    ax.plot(years, table["trials"].values, color="#555555", lw=1.2, ls=":", label="All included trials", zorder=1)
+    ax.set_xticks(years)
+    ax.set_xticklabels([str(y) if not (partial and y == last_year) else f"{y}\n(until {latest:%d %b})" for y in years])
+    ax.set_xlim(years[0] - 0.3, years[-1] + 0.6)
+    ax.set_ylabel("Trials carrying the category")
+    ax.set_title(f"Trials per intervention category by first-post year, {first_year}-{last_year}\n"
+                 "(a trial counts once in each category it carries; the five psychological categories united)", fontsize=11)
+    ax.legend(frameon=False, loc="upper left", fontsize=9, ncol=2)
+    fig.tight_layout()
     return fig

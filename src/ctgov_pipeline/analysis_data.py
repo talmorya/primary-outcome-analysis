@@ -267,6 +267,20 @@ def outcome_buckets_by_category(studies: pd.DataFrame, outcomes: pd.DataFrame, *
     return table
 
 
+def interventions_by_year(studies: pd.DataFrame, first_year: int = 2020, last_year: int = 2026) -> pd.DataFrame:
+    """Per first-post year: included trials and how many carry each intervention group (the five psychological categories united
+    into one group, then the other categories in taxonomy order). A trial counts once in every group it carries."""
+    inc = included(studies)
+    inc = inc[inc["first_post_year"].between(first_year, last_year)]
+    labels = intervention_labels()
+    table = pd.DataFrame({"trials": inc.groupby("first_post_year").size()})
+    table[PSYCH_GROUP_LABEL] = inc.groupby("first_post_year")[f"has_{PSYCH_GROUP}"].sum()
+    for key in labels:
+        if key not in PSYCH_CATEGORIES:
+            table[labels[key]] = inc.groupby("first_post_year")[f"has_{key}"].sum()
+    return table.reindex(range(first_year, last_year + 1)).fillna(0).astype(int)
+
+
 def intervention_keys_by_size(studies: pd.DataFrame) -> list[str]:
     """Intervention category keys present among included trials, most frequent first."""
     inc = included(studies)

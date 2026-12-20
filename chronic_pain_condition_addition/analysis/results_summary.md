@@ -144,6 +144,12 @@ Share of outcomes, up to 2009 to 2020-2026: pain recovery 40% to 34%; pain inter
 
 ![Intervention categories over time](figures/fig09_interventions_over_time.png)
 
+#### Trials per intervention category by year
+
+Trials first posted per year: 2020 81, 2021 90, 2022 85, 2023 90, 2024 89, 2025 138, 2026 165 (last year incomplete). Largest year-on-year rise: 2024 to 2025 (+49), carried mostly by Physical rehabilitation (26 to 76), Psychological & cognitive therapies (43 to 75), Digital health delivery (8 to 24).
+
+![Trials per intervention category by first-post year](figures/fig20_interventions_by_year.png)
+
 ### Condition x outcome category
 
 Recovery / interference share of each condition's trials: Chronic pain 27% / 27%; Back pain 39% / 34%; Fibromyalgia 28% / 34%; Migraine 45% / 21%; Headache (other types) 55% / 17%.
