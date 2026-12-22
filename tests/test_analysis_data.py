@@ -6,6 +6,7 @@ import unittest
 
 import pandas as pd
 
+from ctgov_pipeline.analysis_plots import round_to_100
 from ctgov_pipeline.analysis_data import (
     add_derived_columns,
     back_pain_three_groups_by_year_and_country,
@@ -136,6 +137,12 @@ class AnalysisDataTests(unittest.TestCase):
         self.assertEqual(table.loc[("Back pain", "only_this_category"), "n"], 0)
         self.assertEqual(table.loc[("Migraine", "other_trials"), "n"], 1)  # N2
         self.assertEqual(table.loc[("Migraine", "other_trials"), "pain_recovery"], 1)
+
+    def test_round_to_100_labels_sum_to_100(self) -> None:
+        self.assertEqual(round_to_100([12.5, 62.5, 25.0]).tolist(), [12, 63, 25])
+        self.assertEqual(round_to_100([29.4, 41.3, 29.4]).sum(), 100)
+        self.assertEqual(round_to_100([100 / 3] * 3).sum(), 100)
+        self.assertEqual(round_to_100([0, 0, 0]).tolist(), [0, 0, 0])
 
     def test_three_groups_by_year_condition_and_country(self) -> None:
         base = {

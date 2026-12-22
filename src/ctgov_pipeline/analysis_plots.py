@@ -549,6 +549,20 @@ def plot_psych_subtypes(
     return fig
 
 
+def round_to_100(shares: np.ndarray) -> np.ndarray:
+    """Whole-number labels for shares that add up to 100 (largest remainder; ties go to the larger share), so the labels of one
+    bar sum to exactly 100. All-zero input stays zero."""
+    shares = np.asarray(shares, dtype=float)
+    if shares.sum() <= 0:
+        return np.zeros(len(shares), dtype=int)
+    floors = np.floor(shares + 1e-9).astype(int)
+    missing = int(round(shares.sum())) - int(floors.sum())
+    ranked = sorted(range(len(shares)), key=lambda i: (shares[i] - floors[i], shares[i]), reverse=True)
+    for i in ranked[:max(missing, 0)]:
+        floors[i] += 1
+    return floors
+
+
 def plot_outcome_buckets(studies: pd.DataFrame, outcomes: pd.DataFrame, *, min_n: int = 10) -> plt.Figure:
     """First-listed outcome of every intervention category in three buckets (pain recovery, pain interference, all other
     outcomes): left, trials that combine the category with another; right, pure trials (the category alone).
@@ -563,14 +577,17 @@ def plot_outcome_buckets(studies: pd.DataFrame, outcomes: pd.DataFrame, *, min_n
     fig, axes = plt.subplots(1, 2, figsize=(16, 0.55 * len(order) + 2.6), sharey=True)
     for ax, (title, _), table in zip(axes, panels, tables):
         left = np.zeros(len(order))
-        for bucket in ("pain_recovery", "pain_interference", "other"):
-            pct = np.array([100 * table.loc[k, bucket] / table.loc[k, "n"] if table.loc[k, "n"] else 0 for k in order])
+        buckets = ("pain_recovery", "pain_interference", "other")
+        exact = np.array([[100 * table.loc[k, b] / table.loc[k, "n"] if table.loc[k, "n"] else 0 for b in buckets] for k in order])
+        shown = np.array([round_to_100(row) for row in exact])  # label values; each bar's labels add up to 100
+        for j, bucket in enumerate(buckets):
+            pct = exact[:, j]
             small = np.array([0 < table.loc[k, "n"] < min_n for k in order])
             ax.barh(y[~small], pct[~small], left=left[~small], color=colors[bucket], label=names[bucket], height=0.72)
             ax.barh(y[small], pct[small], left=left[small], color=colors[bucket], alpha=0.4, hatch="//", edgecolor="white", height=0.72)
-            for yi, p, l in zip(y, pct, left):
+            for yi, p, l, label in zip(y, pct, left, shown[:, j]):
                 if p >= 7:
-                    ax.text(l + p / 2, yi, f"{p:.0f}", ha="center", va="center", fontsize=8.5, color="white" if bucket != "other" else "#333333")
+                    ax.text(l + p / 2, yi, f"{label}", ha="center", va="center", fontsize=8.5, color="white" if bucket != "other" else "#333333")
             left += pct
         for yi, k in zip(y, order):
             n = table.loc[k, "n"]
