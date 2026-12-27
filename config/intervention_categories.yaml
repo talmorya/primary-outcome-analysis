@@ -1,4 +1,4 @@
-version: "3.0.0"
+version: "4.0.0"
 
 # Treatment-oriented intervention categories (active arms only; comparators excluded).
 # Comparator arms: matched against intervention arm NAME only (not description).
@@ -102,28 +102,12 @@ categories:
       - "\\bmbsr\\b"
       - "\\bmbct\\b"
 
-  emotion_trauma_psychotherapy:
-    label: "Emotion-, trauma- & relationship-focused psychotherapy"
+  pain_neuroscience_education:
+    label: "Pain neuroscience & patient education"
     description: >
-      Emotion-, Trauma- & Relationship-Focused Psychotherapies. Accesses and processes
-      unresolved trauma, adverse life experiences, psychological conflicts and avoided primary
-      emotions, and shifts interpersonal dynamics that sensitize neural danger pathways.
-    patterns:
-      - "emotional\\s+awareness\\s+and\\s+expression"
-      - "\\beaet\\b"
-      - "psychodynamic"
-      - "interpersonal\\s+therapy"
-      - "emdr"
-      - "eye[- ]movement[- ]desensitization"
-      - "eye\\s+movement\\s+desensitization"
-
-  pain_reattribution_neural_retraining:
-    label: "Pain reattribution, fear-exposure & neural retraining"
-    description: >
-      Pain Reattribution, Fear-Exposure & Neural Retraining. Targets the brain's danger/alarm
-      mechanism and central sensory processing: updating pain beliefs through pain/neuroscience
-      education and psychoeducation (including education booklets and videos), exposing the
-      patient to feared movements/sensations, and recalibrating cortical sensory maps.
+      Pain neuroscience education (PNE), psychoeducation and patient education (including education
+      booklets, the back book and educational videos): updates pain beliefs by explaining pain
+      neurobiology and the safe, modifiable nature of persistent pain.
     patterns:
       - "pain\\s+education"
       - "pain\\s+neuroscience\\s+education"
@@ -139,11 +123,28 @@ categories:
       - "comic[- ]?book"
       - "booklet"
       - "educational\\s+video"
+
+  exposure_therapy:
+    label: "Exposure therapy / graded exposure"
+    description: >
+      Exposure therapy and graded exposure: repeated, graded confrontation with feared movements,
+      sensations or situations to extinguish pain-related fear and avoidance.
+    patterns:
+      - "exposure\\s+therapy"
+      - "graded\\s+exposure"
+
+  neuroplastic_recovery_therapies:
+    label: "Neuroplastic recovery therapies"
+    description: >
+      Therapies that treat chronic pain as a learned brain-generated signal and aim to retrain it:
+      Pain Reprocessing Therapy (PRT), Emotional Awareness and Expression Therapy (EAET),
+      amygdala and insula retraining (ARP) and sensory / tactile (two-point) discrimination training.
+    patterns:
       - "pain\\s+reprocess"
       - "pain\\s+re-processing"
       - "\\bprt\\b"
-      - "exposure\\s+therapy"
-      - "graded\\s+exposure"
+      - "emotional\\s+awareness\\s+and\\s+expression"
+      - "\\beaet\\b"
       - "amygdala\\s+retrain"
       - "amygdala\\s+and\\s+insula\\s+retrain"
       - "\\barp\\b"
@@ -151,17 +152,26 @@ categories:
       - "sensory\\s+discrimination"
       - "tactile\\s+discrimination"
 
-  unspecified_psychotherapy:
-    label: "Unspecified / umbrella psychotherapy"
+  other_psychological_treatments:
+    label: "Other psychological treatments"
     description: >
-      General psychotherapy not specific enough to assign to one of the four psychological
-      categories above. An arm only gets this category when it matches none of them.
+      Psychotherapies outside the five categories above: psychodynamic, interpersonal and EMDR
+      approaches, plus unspecified / umbrella "psychotherapy". The general word "psychotherapy"
+      only counts when no other psychological category matched the same arm (`fallback_patterns`
+      with `unless_matched`); the specific approaches always count.
     unless_matched:
       - cognitive_behavioral_skills
       - acceptance_mindfulness
-      - emotion_trauma_psychotherapy
-      - pain_reattribution_neural_retraining
+      - pain_neuroscience_education
+      - exposure_therapy
+      - neuroplastic_recovery_therapies
     patterns:
+      - "psychodynamic"
+      - "interpersonal\\s+therapy"
+      - "emdr"
+      - "eye[- ]movement[- ]desensitization"
+      - "eye\\s+movement\\s+desensitization"
+    fallback_patterns:
       - "psychotherapy"
 
   mind_body_integrative:
@@ -208,7 +218,7 @@ categories:
     description: >
       Habit-focused self-management of daily routines: eating, sleeping and other lifestyle
       content, pacing, coaching, decision support. Pain education and psychoeducation sit under
-      pain_reattribution_neural_retraining.
+      pain_neuroscience_education.
     patterns:
       - "self[- ]management"
       - "coaching"

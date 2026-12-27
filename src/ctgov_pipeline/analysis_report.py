@@ -18,7 +18,7 @@ from .analysis_data import ANALYSIS_DIR, PERIOD_LABELS, PROCESSED_DIR, SHORT_LAB
 from .category_mapping_report import OUTCOME_ORDER
 
 RESULTS_SUMMARY_MD = ANALYSIS_DIR / "results_summary.md"
-FOCUS_CATEGORY = ad.PSYCH_GROUP  # the five psychological categories combined
+FOCUS_CATEGORY = ad.PSYCH_GROUP  # the six psychological categories combined
 FOCUS_OUTCOMES = ("pain_interference", "pain_recovery")
 MIN_GROUP = 10  # groups smaller than this are not interpreted
 
@@ -103,7 +103,7 @@ def _focus_section(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[s
         "",
         "### Alone or combined",
         "",
-        f"{n_total} trials carry at least one of the five psychological categories; {n_alone_all} ({_pct(n_alone_all, n_total)}) carry no category outside them (alone). Most common companions: "
+        f"{n_total} trials carry at least one of the six psychological categories; {n_alone_all} ({_pct(n_alone_all, n_total)}) carry no category outside them (alone). Most common companions: "
         + ", ".join(f"{SHORT_LABELS.get(k, k)} ({_pct(v, n_total)})" for k, v in top)
         + ".",
         "",
@@ -219,7 +219,7 @@ def _subtype_part(studies: pd.DataFrame, outcomes: pd.DataFrame, labels: dict[st
             [subtype, int(p["n"]), f"{_pct(p[interf], p['n'])} / {_pct(p[recov], p['n'])}", int(c["n"]), f"{_pct(c[interf], c['n'])} / {_pct(c[recov], c['n'])}", test]
         )
     out = [
-        "### The five psychological categories",
+        "### The six psychological categories",
         "",
         f"Of {n} trials (a trial can carry several categories, {n_multi} do): "
         + ", ".join(f"{int(sub[k].sum())} {k}" for k in names)

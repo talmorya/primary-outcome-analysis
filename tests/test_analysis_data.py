@@ -179,7 +179,7 @@ class AnalysisDataTests(unittest.TestCase):
         }
         cats = {
             "A": "cognitive_behavioral_skills",
-            "B": "acceptance_mindfulness | pain_reattribution_neural_retraining",
+            "B": "acceptance_mindfulness | pain_neuroscience_education",
             "C": "cognitive_behavioral_skills | physical_rehabilitation",
             "D": "physical_rehabilitation",
         }

@@ -24,12 +24,15 @@ class RevisedCohortTests(unittest.TestCase):
         )
         self.assertIn("cognitive_behavioral_skills", result.intervention_categories)
 
-    def test_amygdala_retraining_is_neuroplastic(self) -> None:
-        result = classify_intervention_categories(
-            [{"type": "BEHAVIORAL", "name": "Amygdala Retraining Program"}],
-            self.intervention_config,
-        )
-        self.assertIn("pain_reattribution_neural_retraining", result.intervention_categories)
+    def test_neuroplastic_recovery_therapies(self) -> None:
+        for name in ("Amygdala Retraining Program", "Pain Reprocessing Therapy", "Emotional Awareness and Expression Therapy (EAET)",
+                     "Two-point discrimination training"):
+            result = classify_intervention_categories([{"type": "BEHAVIORAL", "name": name}], self.intervention_config)
+            self.assertEqual(result.intervention_categories, ["neuroplastic_recovery_therapies"], name)
+
+    def test_exposure_therapy_is_its_own_category(self) -> None:
+        result = classify_intervention_categories([{"type": "BEHAVIORAL", "name": "Graded exposure"}], self.intervention_config)
+        self.assertEqual(result.intervention_categories, ["exposure_therapy"])
 
     def test_ergonomics_maps_to_occupational_rtw(self) -> None:
         result = classify_intervention_categories(
@@ -38,27 +41,33 @@ class RevisedCohortTests(unittest.TestCase):
         )
         self.assertIn("occupational_ergonomics_rtw", result.intervention_categories)
 
-    def test_back_book_is_pain_reattribution(self) -> None:
+    def test_back_book_is_pain_education(self) -> None:
         result = classify_intervention_categories(
             [{"type": "BEHAVIORAL", "name": "The Back Book"}],
             self.intervention_config,
         )
-        self.assertIn("pain_reattribution_neural_retraining", result.intervention_categories)
+        self.assertIn("pain_neuroscience_education", result.intervention_categories)
 
-    def test_hyphenated_emdr_is_trauma_focused_psychotherapy(self) -> None:
+    def test_hyphenated_emdr_is_other_psychological_treatment(self) -> None:
         result = classify_intervention_categories(
             [{"type": "BEHAVIORAL", "name": "Eye-Movement-Desensitization-Reprocessing"}],
             self.intervention_config,
         )
-        self.assertIn("emotion_trauma_psychotherapy", result.intervention_categories)
+        self.assertIn("other_psychological_treatments", result.intervention_categories)
 
-    def test_unspecified_psychotherapy_is_only_a_fallback(self) -> None:
+    def test_general_psychotherapy_is_only_a_fallback(self) -> None:
         plain = classify_intervention_categories([{"type": "BEHAVIORAL", "name": "Psychotherapy"}], self.intervention_config)
-        self.assertEqual(plain.intervention_categories, ["unspecified_psychotherapy"])
+        self.assertEqual(plain.intervention_categories, ["other_psychological_treatments"])
+        # "psychotherapy" next to a specific psychological category adds nothing ...
         specific = classify_intervention_categories(
-            [{"type": "BEHAVIORAL", "name": "Psychodynamic psychotherapy"}], self.intervention_config
+            [{"type": "BEHAVIORAL", "name": "Cognitive behavioral psychotherapy"}], self.intervention_config
         )
-        self.assertEqual(specific.intervention_categories, ["emotion_trauma_psychotherapy"])
+        self.assertEqual(specific.intervention_categories, ["cognitive_behavioral_skills"])
+        # ... but psychodynamic / EMDR keep the category even next to another one
+        both = classify_intervention_categories(
+            [{"type": "BEHAVIORAL", "name": "Psychodynamic therapy with CBT"}], self.intervention_config
+        )
+        self.assertEqual(both.intervention_categories, ["cognitive_behavioral_skills", "other_psychological_treatments"])
 
     def test_act_is_matched_as_capitalised_abbreviation_only(self) -> None:
         word = classify_intervention_categories(
@@ -73,7 +82,7 @@ class RevisedCohortTests(unittest.TestCase):
             [{"type": "BEHAVIORAL", "name": "MBSR"}, {"type": "BEHAVIORAL", "name": "Pain neuroscience education"}],
             self.intervention_config,
         )
-        self.assertEqual(result.intervention_categories, ["acceptance_mindfulness", "pain_reattribution_neural_retraining"])
+        self.assertEqual(result.intervention_categories, ["acceptance_mindfulness", "pain_neuroscience_education"])
 
     def test_psychophysical_maps_to_experimental_category(self) -> None:
         result = classify_intervention_categories(

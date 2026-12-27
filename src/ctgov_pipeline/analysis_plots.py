@@ -514,7 +514,7 @@ def plot_psych_subtypes(
     outcome_categories: tuple[str, ...] = ("pain_interference", "pain_recovery"),
     pure_only: bool = False,
 ) -> plt.Figure:
-    """How many psychological trials carry each of the five psychological categories, and which outcome each registers first.
+    """How many psychological trials carry each of the six psychological categories, and which outcome each registers first.
     `pure_only`: only trials with no intervention category outside the psychological group."""
     sub = psychological_subtypes(studies)
     if pure_only:
@@ -566,7 +566,7 @@ def round_to_100(shares: np.ndarray) -> np.ndarray:
 def plot_outcome_buckets(studies: pd.DataFrame, outcomes: pd.DataFrame, *, min_n: int = 10) -> plt.Figure:
     """First-listed outcome of every intervention category in three buckets (pain recovery, pain interference, all other
     outcomes): left, trials that combine the category with another; right, pure trials (the category alone).
-    The five psychological categories sit together at the top."""
+    The six psychological categories sit together at the top."""
     labels = intervention_labels()
     colors = {"pain_recovery": OUTCOME_COLORS["pain_recovery"], "pain_interference": OUTCOME_COLORS["pain_interference"], "other": "#b8bec6"}
     names = {"pain_recovery": "pain recovery", "pain_interference": "pain interference", "other": "all other outcomes"}
@@ -610,7 +610,7 @@ def plot_outcome_buckets(studies: pd.DataFrame, outcomes: pd.DataFrame, *, min_n
 
 def plot_interventions_by_year(studies: pd.DataFrame, *, first_year: int = 2020, last_year: int = 2026, highlight: str = "Physical rehabilitation") -> plt.Figure:
     """Number of trials carrying each intervention category per first-post year (a trial counts once in every category it
-    carries, so categories overlap and lines do not add up to the number of trials). The five psychological categories are
+    carries, so categories overlap and lines do not add up to the number of trials). The six psychological categories are
     united. `highlight` is drawn thick; the last (incomplete) year is dashed."""
     table = interventions_by_year(studies, first_year, last_year)
     groups = [c for c in table.columns if c != "trials"]
@@ -638,7 +638,7 @@ def plot_interventions_by_year(studies: pd.DataFrame, *, first_year: int = 2020,
     ax.set_xlim(years[0] - 0.3, years[-1] + 0.6)
     ax.set_ylabel("Trials carrying the category")
     ax.set_title(f"Trials per intervention category by first-post year, {first_year}-{last_year}\n"
-                 "(a trial counts once in each category it carries; the five psychological categories united)", fontsize=11)
+                 "(a trial counts once in each category it carries; the six psychological categories united)", fontsize=11)
     ax.legend(frameon=False, loc="upper left", fontsize=9, ncol=2)
     fig.tight_layout()
     return fig

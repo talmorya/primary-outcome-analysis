@@ -1,14 +1,15 @@
-,Physical rehabilitation,Mind-body & integrative,Other behavioral,Self-management,Cognitive-behavioral & skills,Pain reattribution & retraining,Acceptance & mindfulness,Digital health,Multidisciplinary,Occupational / RTW,Experimental paradigm,Emotion/trauma psychotherapy,Unspecified psychotherapy
-Physical rehabilitation,394,129,40,86,63,79,57,31,27,15,1,2,2
-Mind-body & integrative,129,250,34,44,45,36,45,26,6,8,4,0,1
-Other behavioral,40,34,174,19,16,13,15,5,1,1,4,1,0
-Self-management,86,44,19,172,51,47,21,21,8,11,2,1,3
-Cognitive-behavioral & skills,63,45,16,51,162,40,26,21,6,3,1,4,2
-Pain reattribution & retraining,79,36,13,47,40,137,24,17,13,5,1,1,0
-Acceptance & mindfulness,57,45,15,21,26,24,122,16,9,3,1,1,1
-Digital health,31,26,5,21,21,17,16,79,2,2,0,0,1
-Multidisciplinary,27,6,1,8,6,13,9,2,35,4,0,0,0
-Occupational / RTW,15,8,1,11,3,5,3,2,4,27,0,0,0
-Experimental paradigm,1,4,4,2,1,1,1,0,0,0,17,0,0
-Emotion/trauma psychotherapy,2,0,1,1,4,1,1,0,0,0,0,10,0
-Unspecified psychotherapy,2,1,0,3,2,0,1,1,0,0,0,0,8
+,Physical rehabilitation,Mind-body & integrative,Other behavioral,Self-management,Cognitive-behavioral & skills,Pain neuroscience education,Acceptance & mindfulness,Digital health,Multidisciplinary,Occupational / RTW,Experimental paradigm,Neuroplastic recovery,Other psychological,Exposure therapy
+Physical rehabilitation,394,129,40,86,63,74,57,31,27,15,1,5,2,8
+Mind-body & integrative,129,250,34,44,45,32,45,26,6,8,4,1,1,5
+Other behavioral,40,34,174,19,16,11,15,5,1,1,4,2,1,0
+Self-management,86,44,19,172,51,46,21,21,8,11,2,2,3,4
+Cognitive-behavioral & skills,63,45,16,51,162,33,26,21,6,3,1,5,3,7
+Pain neuroscience education,74,32,11,46,33,123,23,17,13,5,1,3,0,6
+Acceptance & mindfulness,57,45,15,21,26,23,122,16,9,3,1,2,1,5
+Digital health,31,26,5,21,21,17,16,79,2,2,0,0,1,2
+Multidisciplinary,27,6,1,8,6,13,9,2,35,4,0,0,0,1
+Occupational / RTW,15,8,1,11,3,5,3,2,4,27,0,0,0,1
+Experimental paradigm,1,4,4,2,1,1,1,0,0,0,17,0,0,0
+Neuroplastic recovery,5,1,2,2,5,3,2,0,0,0,0,15,0,0
+Other psychological,2,1,1,3,3,0,1,1,0,0,0,0,13,0
+Exposure therapy,8,5,0,4,7,6,5,2,1,1,0,0,0,12

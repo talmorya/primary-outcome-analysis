@@ -56,17 +56,19 @@ def _is_behavioral_item(item: dict[str, Any]) -> bool:
 
 
 def _match_categories(text: str, category_defs: dict[str, Any]) -> list[str]:
-    matched = [
+    matched = {
         cat_id
         for cat_id, spec in category_defs.items()
         if _matches(text, spec.get("patterns", []))
-    ]
-    # `unless_matched`: a fallback category (e.g. unspecified psychotherapy) is dropped when a more specific one matched
-    return [
-        cat_id
-        for cat_id in matched
-        if not set(category_defs[cat_id].get("unless_matched", [])) & set(matched)
-    ]
+    }
+    # `fallback_patterns` (e.g. the general word "psychotherapy") only count when none of the `unless_matched`
+    # categories matched the same text; `patterns` always count
+    for cat_id, spec in category_defs.items():
+        if cat_id in matched or not spec.get("fallback_patterns"):
+            continue
+        if not set(spec.get("unless_matched", [])) & matched and _matches(text, spec["fallback_patterns"]):
+            matched.add(cat_id)
+    return [cat_id for cat_id in category_defs if cat_id in matched]
 
 
 def classify_control_type(arm_name: str) -> str:

@@ -7,7 +7,7 @@ Run `chronic_pain_addition_20261125_104716`, rules `conditions_field_v3`: 1307 i
 <!-- reproduction:start -->
 ## Does the main-cohort pattern reproduce with 'chronic pain' added?
 
-Main cohort: trials with a psychological category used alone (no category outside the five) have a first-listed outcome of recovery in 41% and interference in 29% (n=90); combined with other categories 36% and 38%. Trials added by the chronic-pain condition: alone 24% recovery and 34% interference (n=71); combined 24% and 25%. Alone-versus-combined difference in recovery (Fisher exact, exploratory): p = 0.45 in the main cohort, p = 1.00 among the added trials, p = 0.62 in the extended cohort. In the extended cohort the psychological trials register interference more often than other behavioral trials of the same condition in 4 of 5 conditions.
+Main cohort: trials with a psychological category used alone (no category outside the six) have a first-listed outcome of recovery in 41% and interference in 29% (n=90); combined with other categories 36% and 38%. Trials added by the chronic-pain condition: alone 24% recovery and 34% interference (n=71); combined 24% and 25%. Alone-versus-combined difference in recovery (Fisher exact, exploratory): p = 0.45 in the main cohort, p = 1.00 among the added trials, p = 0.62 in the extended cohort. In the extended cohort the psychological trials register interference more often than other behavioral trials of the same condition in 4 of 5 conditions.
 
 Tables: `comparison_with_main.md`.
 <!-- reproduction:end -->
@@ -28,7 +28,7 @@ In the full cohort the category's trials register pain interference more often t
 
 ### Alone or combined
 
-621 trials carry at least one of the five psychological categories; 162 (26%) carry no category outside them (alone). Most common companions: Physical rehabilitation (39%), Mind-body & integrative (28%), Self-management (27%).
+621 trials carry at least one of the six psychological categories; 162 (26%) carry no category outside them (alone). Most common companions: Physical rehabilitation (39%), Mind-body & integrative (28%), Self-management (27%).
 
 | Group | Trials | Interference (95% CI) | Recovery (95% CI) |
 |---|---|---|---|
@@ -58,9 +58,9 @@ Alone vs combined within a condition (both groups at least 10 trials):
 
 Interference, all Psychological & cognitive therapies trials vs other behavioral trials: Back pain 39% vs 30%; Fibromyalgia 40% vs 29%; Migraine 19% vs 22%; Headache (other types) 25% vs 8%; Chronic pain 29% vs 24% (higher in 4 of 5).
 
-### The five psychological categories
+### The six psychological categories
 
-Of 621 trials (a trial can carry several categories, 148 do): 276 Cognitive-behavioral & skills-based, 265 Acceptance & mindfulness-based, 13 Emotion-, trauma- & relationship-focused psychotherapy, 219 Pain reattribution, fear-exposure & neural retraining, 14 Unspecified / umbrella psychotherapy. 162 trials are pure (no category outside the psychological group).
+Of 621 trials (a trial can carry several categories, 152 do): 276 Cognitive-behavioral & skills-based, 265 Acceptance & mindfulness-based, 197 Pain neuroscience & patient education, 19 Exposure therapy / graded exposure, 20 Neuroplastic recovery therapies, 19 Other psychological treatments. 162 trials are pure (no category outside the psychological group).
 
 ![Psychological categories, alone or combined with other categories](figures/fig17_psychological_subtypes.png)
 
@@ -70,11 +70,12 @@ Of 621 trials (a trial can carry several categories, 148 do): 276 Cognitive-beha
 |---|---|---|---|---|---|
 | Cognitive-behavioral & skills-based | 71 | 35% / 35% | 201 | 33% / 29% | p = 0.373 |
 | Acceptance & mindfulness-based | 70 | 37% / 24% | 193 | 36% / 21% | p = 0.612 |
-| Emotion-, trauma- & relationship-focused psychotherapy | 8 | 12% / 50% | 5 | 0% / 60% | p = 1.000 |
-| Pain reattribution, fear-exposure & neural retraining | 38 | 24% / 37% | 180 | 31% / 37% | p = 1.000 |
-| Unspecified / umbrella psychotherapy | 7 | 14% / 43% | 7 | 71% / 0% | p = 0.192 |
+| Pain neuroscience & patient education | 29 | 24% / 38% | 167 | 29% / 38% | p = 1.000 |
+| Exposure therapy / graded exposure | 4 | 25% / 25% | 15 | 60% / 27% | p = 1.000 |
+| Neuroplastic recovery therapies | 10 | 20% / 40% | 10 | 10% / 40% | p = 1.000 |
+| Other psychological treatments | 11 | 18% / 45% | 8 | 62% / 12% | p = 0.177 |
 
-Net by category among pure trials (trials whose first-listed outcome is recovery minus those whose first outcome is interference; categories overlap, so these do not add up): Cognitive-behavioral & skills-based +0, Acceptance & mindfulness-based -9, Emotion-, trauma- & relationship-focused psychotherapy +3, Pain reattribution, fear-exposure & neural retraining +5, Unspecified / umbrella psychotherapy +2.
+Net by category among pure trials (trials whose first-listed outcome is recovery minus those whose first outcome is interference; categories overlap, so these do not add up): Cognitive-behavioral & skills-based +0, Acceptance & mindfulness-based -9, Pain neuroscience & patient education +4, Exposure therapy / graded exposure +0, Neuroplastic recovery therapies +2, Other psychological treatments +3.
 
 ### All categories side by side
 
@@ -120,7 +121,7 @@ Chronic pain 546 (42%), Back pain 425 (33%), Fibromyalgia 212 (16%), Migraine 13
 
 ### Intervention categories
 
-567 trials (43%) carry one category, 125 (10%) add a non-behavioral arm. Most common companion of each category: Physical rehabilitation with Mind-body & integrative (34%); Mind-body & integrative with Physical rehabilitation (49%); Other behavioral with Mind-body & integrative (16%); Self-management with Physical rehabilitation (45%); Cognitive-behavioral & skills with Physical rehabilitation (35%); Acceptance & mindfulness with Physical rehabilitation (40%); Pain reattribution & retraining with Physical rehabilitation (53%); Digital health with Physical rehabilitation (36%); Multidisciplinary with Physical rehabilitation (77%); Occupational / RTW with Physical rehabilitation (58%); Experimental paradigm with Other behavioral (35%); Unspecified psychotherapy with Physical rehabilitation (21%); Emotion/trauma psychotherapy with Cognitive-behavioral & skills (31%).
+567 trials (43%) carry one category, 125 (10%) add a non-behavioral arm. Most common companion of each category: Physical rehabilitation with Mind-body & integrative (34%); Mind-body & integrative with Physical rehabilitation (49%); Other behavioral with Mind-body & integrative (16%); Self-management with Physical rehabilitation (45%); Cognitive-behavioral & skills with Physical rehabilitation (35%); Acceptance & mindfulness with Physical rehabilitation (40%); Pain neuroscience education with Physical rehabilitation (54%); Digital health with Physical rehabilitation (36%); Multidisciplinary with Physical rehabilitation (77%); Occupational / RTW with Physical rehabilitation (58%); Experimental paradigm with Other behavioral (35%); Neuroplastic recovery with Physical rehabilitation (35%); Exposure therapy with Physical rehabilitation (68%); Other psychological with Physical rehabilitation (16%).
 
 ![Trials per intervention category and combinations](figures/fig05_interventions.png)
 
@@ -134,7 +135,7 @@ First-listed outcome of 1292 trials (trials register 2.54 outcomes on average; 5
 
 ### Intervention category x outcome category
 
-Most frequent clinical outcome type per category (share of its trials; feasibility and mechanistic set aside): Physical rehabilitation pain recovery (35%); Mind-body & integrative practice pain recovery (39%); Other behavioral treatment pain recovery (31%); Self-management (habits & lifestyle) pain interference (33%); Cognitive-behavioral & skills-based pain interference (34%); Acceptance & mindfulness-based pain interference (36%); Pain reattribution, fear-exposure & neural retraining pain recovery (37%); Digital health delivery pain interference (35%); Multidisciplinary / interdisciplinary program pain interference (60%); Occupational ergonomics & return-to-work pain interference (42%); Experimental / mechanistic research paradigm pain recovery (28%); Unspecified / umbrella psychotherapy pain interference (43%); Emotion-, trauma- & relationship-focused psychotherapy pain recovery (54%). Figures in section 1.
+Most frequent clinical outcome type per category (share of its trials; feasibility and mechanistic set aside): Physical rehabilitation pain recovery (35%); Mind-body & integrative practice pain recovery (39%); Other behavioral treatment pain recovery (31%); Self-management (habits & lifestyle) pain interference (33%); Cognitive-behavioral & skills-based pain interference (34%); Acceptance & mindfulness-based pain interference (36%); Pain neuroscience & patient education pain recovery (38%); Digital health delivery pain interference (35%); Multidisciplinary / interdisciplinary program pain interference (60%); Occupational ergonomics & return-to-work pain interference (42%); Experimental / mechanistic research paradigm pain recovery (28%); Neuroplastic recovery therapies pain recovery (40%); Exposure therapy / graded exposure pain interference (53%); Other psychological treatments pain interference (37%). Figures in section 1.
 
 ### Over time
 

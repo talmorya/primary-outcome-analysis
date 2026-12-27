@@ -1,6 +1,7 @@
 subtype,trials,n,pain_interference,pain_recovery,pain_interference_pct,pain_recovery_pct
 Cognitive-behavioral & skills-based,43,43,16,18,37.0,42.0
 Acceptance & mindfulness-based,31,30,10,7,33.0,23.0
-"Emotion-, trauma- & relationship-focused psychotherapy",6,6,1,4,17.0,67.0
-"Pain reattribution, fear-exposure & neural retraining",22,22,6,11,27.0,50.0
-Unspecified / umbrella psychotherapy,4,4,0,2,0.0,50.0
+Pain neuroscience & patient education,16,16,4,8,25.0,50.0
+Exposure therapy / graded exposure,2,2,1,1,50.0,50.0
+Neuroplastic recovery therapies,7,7,2,4,29.0,57.0
+Other psychological treatments,8,8,1,4,12.0,50.0

@@ -106,7 +106,9 @@ def intervention_tables(studies: pd.DataFrame, config: dict) -> str:
     ]
     categories: OrderedDict[str, dict] = OrderedDict(config["categories"])
     for cat, spec in categories.items():
-        cell = ", ".join(_pretty(p) for p in spec.get("patterns", [])) or "—"
+        cell = ", ".join(
+            [_pretty(p) for p in spec.get("patterns", [])] + [_pretty(p) + " (only if no other psychological category matched)" for p in spec.get("fallback_patterns", [])]
+        ) or "—"
         lines.append(f"| `{cat}` | {spec.get('label', cat)} | {per_category[cat]} ({per_category[cat] / total:.1%}) | {cell} |")
     other = per_category["other_behavioral_treatment"]
     lines.append(

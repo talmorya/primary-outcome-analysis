@@ -36,22 +36,24 @@ PERIOD_LABELS = ["up to 2009", "2010-2014", "2015-2019", "2020-2026"]
 # Analysis choice: each trial is represented by the primary outcome it lists first (the CT.gov data tables keep all).
 FIRST_LISTED_ONLY = True
 CROSSTAB_DROP_SUBCATEGORIES = ("not_an_outcome_measure",)
-# The five psychological categories of the taxonomy, analysed together as one focus group ("psychological_group").
+# The six psychological categories of the taxonomy, analysed together as one focus group ("psychological_group").
 PSYCH_CATEGORIES = (
     "cognitive_behavioral_skills",
     "acceptance_mindfulness",
-    "emotion_trauma_psychotherapy",
-    "pain_reattribution_neural_retraining",
-    "unspecified_psychotherapy",
+    "pain_neuroscience_education",
+    "exposure_therapy",
+    "neuroplastic_recovery_therapies",
+    "other_psychological_treatments",
 )
 PSYCH_GROUP = "psychological_group"
 PSYCH_GROUP_LABEL = "Psychological & cognitive therapies"
 SHORT_LABELS = {
     "cognitive_behavioral_skills": "Cognitive-behavioral & skills",
     "acceptance_mindfulness": "Acceptance & mindfulness",
-    "emotion_trauma_psychotherapy": "Emotion/trauma psychotherapy",
-    "pain_reattribution_neural_retraining": "Pain reattribution & retraining",
-    "unspecified_psychotherapy": "Unspecified psychotherapy",
+    "pain_neuroscience_education": "Pain neuroscience education",
+    "exposure_therapy": "Exposure therapy",
+    "neuroplastic_recovery_therapies": "Neuroplastic recovery",
+    "other_psychological_treatments": "Other psychological",
     "mind_body_integrative": "Mind-body & integrative",
     "self_management": "Self-management",
     "physical_rehabilitation": "Physical rehabilitation",
@@ -113,7 +115,7 @@ def add_derived_columns(studies: pd.DataFrame, outcomes: pd.DataFrame) -> pd.Dat
     studies["n_intervention_categories"] = studies["intervention_list"].str.len()
     for cat in intervention_labels():
         studies[f"has_{cat}"] = studies["intervention_list"].apply(lambda cats, c=cat: c in cats)
-    # the five psychological categories as one group; "outside" = intervention categories not in the group
+    # the six psychological categories as one group; "outside" = intervention categories not in the group
     studies[f"has_{PSYCH_GROUP}"] = studies["intervention_list"].apply(lambda cats: bool(set(PSYCH_CATEGORIES) & set(cats)))
     studies["n_outside_psychological"] = studies["intervention_list"].apply(lambda cats: len(set(cats) - set(PSYCH_CATEGORIES)))
     studies["psychological_group_list"] = studies[f"has_{PSYCH_GROUP}"].apply(lambda has: [PSYCH_GROUP] if has else [])
@@ -133,7 +135,7 @@ def add_derived_columns(studies: pd.DataFrame, outcomes: pd.DataFrame) -> pd.Dat
 
 
 def focus_members(category: str) -> tuple[str, ...]:
-    """Taxonomy keys behind a focus category: the five psychological ones for `psychological_group`, else the key itself."""
+    """Taxonomy keys behind a focus category: the six psychological ones for `psychological_group`, else the key itself."""
     return PSYCH_CATEGORIES if category == PSYCH_GROUP else (category,)
 
 
@@ -246,14 +248,14 @@ def outcome_by_group(
 
 
 def category_display_order(studies: pd.DataFrame) -> list[str]:
-    """Taxonomy order for side-by-side comparisons: the five psychological categories first, then the rest as configured."""
+    """Taxonomy order for side-by-side comparisons: the six psychological categories first, then the rest as configured."""
     present = [key for key in intervention_labels() if key in studies.columns.str.removeprefix("has_")]
     rest = [key for key in present if key not in PSYCH_CATEGORIES]
     return list(PSYCH_CATEGORIES) + rest
 
 
 def outcome_buckets_by_category(studies: pd.DataFrame, outcomes: pd.DataFrame, *, pure: bool) -> pd.DataFrame:
-    """Per intervention category (taxonomy order, psychological five first): trials and how many have a first-listed outcome
+    """Per intervention category (taxonomy order, psychological six first): trials and how many have a first-listed outcome
     in each bucket: pain recovery, pain interference, everything else. `pure`: trials with exactly one intervention category;
     otherwise trials that carry the category together with at least one other."""
     query = "n_intervention_categories == 1" if pure else "n_intervention_categories > 1"
@@ -268,7 +270,7 @@ def outcome_buckets_by_category(studies: pd.DataFrame, outcomes: pd.DataFrame, *
 
 
 def interventions_by_year(studies: pd.DataFrame, first_year: int = 2020, last_year: int = 2026) -> pd.DataFrame:
-    """Per first-post year: included trials and how many carry each intervention group (the five psychological categories united
+    """Per first-post year: included trials and how many carry each intervention group (the six psychological categories united
     into one group, then the other categories in taxonomy order). A trial counts once in every group it carries."""
     inc = included(studies)
     inc = inc[inc["first_post_year"].between(first_year, last_year)]
@@ -291,7 +293,7 @@ def _three_group_trials(studies: pd.DataFrame, first_year: int, last_year: int) 
 
 
 def three_groups_by_year_and_condition(studies: pd.DataFrame, first_year: int = 2020, last_year: int = 2026) -> pd.DataFrame:
-    """Per first-post year: included trials carrying at least one of physical rehabilitation, the five psychological categories
+    """Per first-post year: included trials carrying at least one of physical rehabilitation, the six psychological categories
     or mind-body & integrative practice (column "All conditions"), and the same count per registered condition (a trial
     listing several conditions counts in each)."""
     inc = _three_group_trials(studies, first_year, last_year)
@@ -455,7 +457,7 @@ def condition_outcome_table(
 
 
 def psychological_subtypes(studies: pd.DataFrame) -> pd.DataFrame:
-    """One row per included trial carrying any of the five psychological categories: an overlapping True/False flag per
+    """One row per included trial carrying any of the six psychological categories: an overlapping True/False flag per
     category (column = category label) and `n_other_categories` (intervention categories outside the psychological group)."""
     inc = included(studies)
     labels = intervention_labels()
