@@ -1,7 +1,7 @@
 subtype,trials,n,pain_interference,pain_recovery,pain_interference_pct,pain_recovery_pct
-Cognitive-behavioral & skills-based,276,272,92,84,34.0,31.0
-Acceptance & mindfulness-based,265,263,95,57,36.0,22.0
-Pain neuroscience & patient education,197,196,56,74,29.0,38.0
-Exposure therapy / graded exposure,19,19,10,5,53.0,26.0
-Neuroplastic recovery therapies,20,20,3,8,15.0,40.0
-Other psychological treatments,19,19,7,6,37.0,32.0
+Cognitive-behavioral & skills-based,307,303,98,97,32.0,32.0
+Acceptance & mindfulness-based,286,284,98,64,35.0,23.0
+Pain neuroscience & patient education,226,225,63,87,28.0,39.0
+Exposure therapy / graded exposure,21,21,10,7,48.0,33.0
+Neuroplastic recovery therapies,24,24,4,11,17.0,46.0
+Other psychological treatments,20,20,8,6,40.0,30.0

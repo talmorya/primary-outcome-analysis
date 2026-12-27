@@ -1,8 +1,9 @@
 # Side analysis: one extra target condition on top of config/condition_patterns_cohort.yaml
 # (merged over it by ctgov_pipeline.config_loader; every other rule is unchanged).
+# Matching is case-insensitive and runs on each registered condition separately.
 targets:
   chronic_pain:
-    label: "Chronic pain"
+    label: "Chronic / nociplastic pain"
     patterns:
-      - "\\bchronic\\s+pain\\b"
-      - "\\bpain\\s*,\\s*chronic\\b"
+      - "(?i)(chronic.*pain|pain.*chronic)"  # "chronic" and "pain" in either order: Chronic Primary Pain, Pain, Chronic, Back Pain Lower Back Chronic, ...
+      - "nociplastic\\s+pain"                  # does not contain the word "chronic"

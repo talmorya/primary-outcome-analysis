@@ -26,11 +26,13 @@ QUERY_SOURCE = (
 )
 
 
-def _fetch_all_pages(condition_key: str, condition_term: str) -> tuple[list[dict], int]:
+def _fetch_all_pages(condition_key: str, condition_term: str, *, exact_phrase: bool = True) -> tuple[list[dict], int]:
     # AND of all filters; AREA[Condition] searches the registered Conditions field only
     # (query.cond would also search titles, keywords and MeSH terms).
+    # exact_phrase=False passes `condition_term` as a search expression, e.g. "(chronic AND pain)" (words in any order).
+    condition_expr = f'"{condition_term}"' if exact_phrase else condition_term
     params = {
-        "filter.advanced": f'{ADVANCED_FILTER} AND AREA[Condition]"{condition_term}"',
+        "filter.advanced": f"{ADVANCED_FILTER} AND AREA[Condition]{condition_expr}",
         "pageSize": 1000,
         "countTotal": "true",
         "format": "json",

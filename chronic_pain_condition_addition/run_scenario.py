@@ -8,7 +8,8 @@ Everything is written inside this directory (`data/raw`, `data/processed`, `anal
 Steps
 1. Raw data: the raw JSON of the main run (back pain, fibromyalgia, migraine, headache) is COPIED here, so the
    four original conditions are exactly the same snapshot as the main analysis; then the chronic-pain search
-   (`AREA[Condition]"chronic pain"`, same StudyType/InterventionType filters) is pulled from CT.gov and the
+   (`AREA[Condition]"chronic pain"`, `AREA[Condition](chronic AND pain)` for both words in any order, and
+   `AREA[Condition]"nociplastic pain"`; same StudyType/InterventionType filters) are pulled from CT.gov and the
    records not already present are added. Search pages are kept per condition (`api_retrieval_queries`).
 2. Cohort rules: identical to the main analysis; the only change is the extra target `chronic_pain`
    (config/condition_patterns_cohort.yaml here, merged over the project config).
@@ -42,11 +43,17 @@ from ctgov_pipeline.fetch import get_api_version, save_json  # noqa: E402
 from ctgov_pipeline.finalize_cohort import finalize_cohort  # noqa: E402
 from ctgov_pipeline.run_full import ADVANCED_FILTER, _fetch_all_pages, _save_search_pages  # noqa: E402
 
-CONDITION_KEY, CONDITION_TERM = "chronic_pain", "chronic pain"
+# API searches of the registered Conditions field; the cohort rules (`config/`) then decide locally which trials match.
+# (key, search term, exact phrase?)
+CONDITION_QUERIES = [
+    ("chronic_pain", "chronic pain", True),
+    ("chronic_and_pain", "(chronic AND pain)", False),  # both words in any order, e.g. "Chronic Primary Pain", "Pain, Chronic"
+    ("nociplastic_pain", "nociplastic pain", True),
+]
 BANNER = (
     "> **Side analysis: `chronic_pain_condition_addition`.** Same pipeline, filters and notebook as the main analysis, "
-    "with **chronic pain** added as a fifth condition of the API pull (and as a target in the registered-conditions "
-    "match). Data in `chronic_pain_condition_addition/data/`, outputs here; the main results are untouched.\n\n"
+    "with **chronic pain** (\"chronic\" and \"pain\" in any order, or \"nociplastic pain\") added as a fifth condition of the API pull "
+    "(and as a target in the registered-conditions match). Data in `chronic_pain_condition_addition/data/`, outputs here; the main results are untouched.\n\n"
 )
 
 
@@ -60,15 +67,16 @@ def prepare_raw_run() -> str:
     shutil.copytree(base / "search_pages", raw / "search_pages")
     n_base = len(list((raw / "studies").glob("NCT*.json")))
 
-    records, total = _fetch_all_pages(CONDITION_KEY, CONDITION_TERM)
-    _save_search_pages(records, raw / "search_pages", CONDITION_KEY)
-    added = 0
-    for record in records:
-        nct_id = record["protocolSection"]["identificationModule"]["nctId"]
-        target = raw / "studies" / f"{nct_id}.json"
-        if not target.exists():  # a trial already in the main pool keeps its main-run record
-            save_json(record, target)
-            added += 1
+    added, totals = 0, {}
+    for key, term, exact in CONDITION_QUERIES:
+        records, totals[key] = _fetch_all_pages(key, term, exact_phrase=exact)
+        _save_search_pages(records, raw / "search_pages", key)
+        for record in records:
+            nct_id = record["protocolSection"]["identificationModule"]["nctId"]
+            target = raw / "studies" / f"{nct_id}.json"
+            if not target.exists():  # a trial already in the pool keeps its first record (main run first)
+                save_json(record, target)
+                added += 1
 
     api = get_api_version()
     save_json(
@@ -81,17 +89,17 @@ def prepare_raw_run() -> str:
             "retrieval_criteria": {
                 "study_type": "INTERVENTIONAL",
                 "intervention_type": "BEHAVIORAL",
-                "conditions": ["back pain", "fibromyalgia", "migraine", "headache", CONDITION_TERM],
+                "conditions": ["back pain", "fibromyalgia", "migraine", "headache", *(term for _, term, _ in CONDITION_QUERIES)],
                 "filter_advanced": ADVANCED_FILTER,
             },
-            "chronic_pain_api_total_count": total,
+            "chronic_pain_api_total_counts": totals,
             "base_trials": n_base,
             "chronic_pain_trials_added": added,
             "pool_trials": n_base + added,
         },
         raw / "extraction_manifest.json",
     )
-    print(f"Raw run {run_id}: {n_base} copied from the main run, {added} added by the chronic-pain search ({total} hits).")
+    print(f"Raw run {run_id}: {n_base} copied from the main run, {added} added by the chronic-pain searches ({totals}).")
     return run_id
 
 
